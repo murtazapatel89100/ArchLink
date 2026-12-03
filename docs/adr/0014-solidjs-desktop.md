@@ -8,8 +8,11 @@ ADR-0006 planned a React + Vite desktop frontend sharing `packages/ui` with the 
 desktop app was scaffolded with **SolidJS**, matching ArchCalc (the first Arch-suite app).
 
 ## Decision
-- Desktop frontend: Tauri 2 + **SolidJS** + Vite + Tailwind CSS v4, `@solidjs/router` (HashRouter),
-  `lucide-solid`, fonts bundled via Fontsource.
+- Desktop frontend: Tauri 2 + **Solid 2** (`solid-js` + `@solidjs/web`) + Vite + Tailwind CSS v4,
+  `@solidjs/router` 2 (`createRouter` with `hashHistory()`), fonts bundled via Fontsource.
+- Icons: the Tabler outline set from `solid-icons`, re-exported under stable names from
+  `src/components/icons.tsx`. (`lucide-solid` was dropped: it only supports Solid 1.)
+- Solid 2's dev diagnostics are treated as bugs: the Playwright suite fails on any of them.
 - React components cannot be shared between Next.js and Solid, so `packages/ui` is **not** shared with the
   desktop. What is shared across ArchLink web, desktop and the wider Arch suite are **design tokens**: the CSS
   custom properties in `apps/desktop/src/styles/index.css` (`--app-bg`, `--accent`, `--brand-from/to`, …).

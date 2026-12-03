@@ -1,5 +1,5 @@
-import { ArrowUpRight } from "lucide-solid";
 import { Show } from "solid-js";
+import { ArrowUpRight } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
 const PALETTE: Record<string, { label: string; cls: string }> = {

@@ -1,4 +1,4 @@
-import { AlertCircle } from "lucide-solid";
+import { AlertCircle } from "@/components/icons";
 import { Button } from "./Button";
 import { Modal } from "./Modal";
 

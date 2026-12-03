@@ -1,6 +1,6 @@
 import { useNavigate } from "@solidjs/router";
-import { AlertCircle, ArrowRight, Eye, EyeOff, Server, ShieldCheck } from "lucide-solid";
 import { createSignal, Show } from "solid-js";
+import { AlertCircle, ArrowRight, Eye, EyeOff, Server, ShieldCheck } from "@/components/icons";
 import { ArchLogoTile, Button } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { type AuthMethod, actions, activeProfile } from "@/lib/store";
@@ -38,10 +38,10 @@ function GoogleLogo() {
 
 export function LoginScreen(props: LoginScreenProps) {
   const navigate = useNavigate();
-  const [serverUrl, setServerUrl] = createSignal(`https://${activeProfile().host}`);
+  const [serverUrl, setServerUrl] = createSignal(() => `https://${activeProfile().host}`);
   const [token, setToken] = createSignal("alk_live_8xKmP4vR9zQ2wL");
   const [showToken, setShowToken] = createSignal(false);
-  const [hasError, setHasError] = createSignal(props.initialError ?? false);
+  const [hasError, setHasError] = createSignal(() => props.initialError ?? false);
   const [loading, setLoading] = createSignal(false);
 
   const googleEnabled = () => props.googleEnabled ?? activeProfile().googleEnabled;
@@ -148,7 +148,7 @@ export function LoginScreen(props: LoginScreenProps) {
                     if (hasError()) setHasError(false);
                   }}
                   placeholder="alk_…"
-                  aria-invalid={hasError()}
+                  aria-invalid={hasError() ? "true" : "false"}
                   class={cn(
                     "w-full rounded-[8px] border bg-app-bg pl-3 pr-9 py-2 font-mono text-[13px] text-text-primary placeholder:text-text-secondary focus:outline-none transition-colors",
                     hasError()

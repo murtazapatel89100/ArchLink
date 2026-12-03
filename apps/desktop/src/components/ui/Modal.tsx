@@ -1,6 +1,7 @@
-import { X } from "lucide-solid";
-import { createEffect, type JSX, onCleanup, Show } from "solid-js";
-import { Portal } from "solid-js/web";
+import type { JSX } from "@solidjs/web";
+import { Portal } from "@solidjs/web";
+import { createEffect, Show } from "solid-js";
+import { X } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { IconButton } from "./IconButton";
 
@@ -14,14 +15,18 @@ export interface ModalProps {
 }
 
 export function Modal(props: ModalProps) {
-  createEffect(() => {
-    if (!props.open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") props.onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    onCleanup(() => window.removeEventListener("keydown", onKeyDown));
-  });
+  // Close on Escape while open.
+  createEffect(
+    () => props.open,
+    (open) => {
+      if (!open) return;
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") props.onClose();
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => window.removeEventListener("keydown", onKeyDown);
+    },
+  );
 
   return (
     <Show when={props.open}>

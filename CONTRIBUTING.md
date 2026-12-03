@@ -11,7 +11,7 @@ Thanks for considering a contribution! Bug reports, features, docs and design po
 
 ## Development setup
 
-You need [Node.js](https://nodejs.org/) 22+, [pnpm](https://pnpm.io/) 11, the [Rust toolchain](https://rustup.rs/), the [Tauri prerequisites](https://tauri.app/start/prerequisites/) for your OS and, for the API, Python 3.12+ with [uv](https://docs.astral.sh/uv/).
+You need [Node.js](https://nodejs.org/) 22.12+ (CI uses 26 LTS), [pnpm](https://pnpm.io/) 12, the [Rust toolchain](https://rustup.rs/), the [Tauri prerequisites](https://tauri.app/start/prerequisites/) for your OS and, for the API, Python 3.12+ with [uv](https://docs.astral.sh/uv/).
 
 ```bash
 git clone https://github.com/<you>/ArchLink.git
@@ -25,7 +25,8 @@ pnpm storybook                         # component explorer (http://localhost:60
 
 The repository is a monorepo — see the [README](README.md#repository-layout) and
 [`docs/development.md`](docs/development.md). The desktop app is Tauri + **SolidJS**: use Solid primitives
-(`createSignal`, `createMemo`, `createEffect`), not React hooks, and keep network/system access in Rust.
+(`createSignal`, `createMemo`, two-phase `createEffect`, `onSettled`) — this is **Solid 2**, not 1.x and not
+React; see `node_modules/solid-js/CHEATSHEET.md`. Keep network/system access in Rust.
 
 ## Making a change
 
@@ -38,6 +39,7 @@ The repository is a monorepo — see the [README](README.md#repository-layout) a
    pnpm check            # Biome lint + format (pnpm check:fix to auto-fix)
    pnpm typecheck
    pnpm test             # Vitest unit tests (*.test.ts next to the code)
+   pnpm test:e2e         # Playwright end-to-end tests (first run: pnpm exec playwright install chromium)
    pnpm build-storybook
 
    # in apps/desktop/src-tauri/

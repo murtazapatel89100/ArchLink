@@ -1,5 +1,5 @@
-import type { RouteSectionProps } from "@solidjs/router";
-import { onCleanup, onMount } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { onSettled } from "solid-js";
 import { CreateLinkForm } from "@/components/links/CreateLinkForm";
 import { CommandPalette, OfflineBanner, TitleBar, ToastViewport } from "@/components/shell";
 import { Modal } from "@/components/ui";
@@ -11,9 +11,9 @@ import { pushToast } from "@/lib/toast";
 const DEMO_CLIPBOARD_URL = "https://github.com/murtazapatel89100/ArchCalc/releases";
 
 /** Root layout: the frameless window chrome plus app-wide overlays. Routes render inside. */
-export default function App(props: RouteSectionProps) {
-  onMount(() => {
-    const dispose = installShortcuts({
+export default function App(props: { children?: JSX.Element }) {
+  onSettled(() =>
+    installShortcuts({
       toggleCommandPalette: () => actions.setCommandOpen((open) => !open),
       quickShorten: () => {
         actions.openCreateModal(DEMO_CLIPBOARD_URL);
@@ -22,9 +22,8 @@ export default function App(props: RouteSectionProps) {
       newLink: () => {
         if (state.signedIn) actions.openCreateModal();
       },
-    });
-    onCleanup(dispose);
-  });
+    }),
+  );
 
   return (
     <div class="flex h-screen w-full flex-col overflow-hidden bg-app-bg text-text-primary">

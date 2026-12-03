@@ -1,5 +1,5 @@
-import { AlertTriangle, Check, Copy, KeyRound, Plus, Trash2 } from "lucide-solid";
 import { createSignal, For, Show } from "solid-js";
+import { AlertTriangle, Check, Copy, KeyRound, Plus, Trash2 } from "@/components/icons";
 import { Button, Checkbox, ConfirmDialog, Modal, ScopeChip } from "@/components/ui";
 import type { ApiTokenItem } from "@/lib/mock-data";
 import { actions, state } from "@/lib/store";
@@ -26,7 +26,7 @@ const INPUT_CLASS =
   "w-full rounded-[8px] border border-app-border bg-app-bg px-3 py-2 text-[13px] text-text-primary placeholder:text-text-secondary focus:border-accent focus:outline-none";
 
 export function TokensScreen(props: { openCreateInitially?: boolean }) {
-  const [createOpen, setCreateOpen] = createSignal(props.openCreateInitially ?? false);
+  const [createOpen, setCreateOpen] = createSignal(() => props.openCreateInitially ?? false);
   const [name, setName] = createSignal("");
   const [scopes, setScopes] = createSignal<Scope[]>(["links:read", "links:write"]);
   const [expiry, setExpiry] = createSignal("365 days");

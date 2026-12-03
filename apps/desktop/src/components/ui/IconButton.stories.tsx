@@ -1,5 +1,5 @@
-import { Copy, Trash2 } from "lucide-solid";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Copy, Trash2 } from "@/components/icons";
 import { IconButton } from "./IconButton";
 
 const meta = {

@@ -1,4 +1,7 @@
 import { useNavigate } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
+import { Portal } from "@solidjs/web";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import {
   ArrowRight,
   BarChart3,
@@ -8,9 +11,7 @@ import {
   Link2,
   PlusCircle,
   Search,
-} from "lucide-solid";
-import { createEffect, createMemo, createSignal, For, type JSX, Show } from "solid-js";
-import { Portal } from "solid-js/web";
+} from "@/components/icons";
 import { Kbd } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { ShortLinkItem } from "@/lib/mock-data";
@@ -40,12 +41,15 @@ export function CommandPalette(props: CommandPaletteProps) {
   const [query, setQuery] = createSignal("");
   const [activeIndex, setActiveIndex] = createSignal(0);
 
-  createEffect(() => {
-    if (props.open) {
+  // Reset the search each time the palette opens.
+  createEffect(
+    () => props.open,
+    (open) => {
+      if (!open) return;
       setQuery("");
       setActiveIndex(0);
-    }
-  });
+    },
+  );
 
   const paletteActions: PaletteAction[] = [
     {
@@ -102,10 +106,14 @@ export function CommandPalette(props: CommandPaletteProps) {
     ...filteredLinks().map((item) => ({ kind: "link" as const, item })),
   ]);
 
-  createEffect(() => {
-    q();
-    setActiveIndex(0);
-  });
+  // Jump back to the first result whenever the query changes.
+  createEffect(
+    q,
+    () => {
+      setActiveIndex(0);
+    },
+    { defer: true },
+  );
 
   const runEntry = (entry: Entry) => {
     props.onClose();
@@ -153,7 +161,7 @@ export function CommandPalette(props: CommandPaletteProps) {
             role="dialog"
             aria-modal="true"
             aria-label="Command palette"
-            tabIndex={-1}
+            tabindex={-1}
             onClick={(e) => e.stopPropagation()}
             onKeyDown={handleKeyDown}
             class="w-full max-w-[560px] rounded-[12px] border border-app-border bg-app-surface shadow-2xl overflow-hidden animate-in"

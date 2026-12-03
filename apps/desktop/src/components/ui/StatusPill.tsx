@@ -1,5 +1,6 @@
-import { Ban, Check, Clock, Sparkles } from "lucide-solid";
-import { type JSX, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show } from "solid-js";
+import { Ban, Check, Clock, Sparkles } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import type { LinkStatus } from "@/lib/mock-data";
 

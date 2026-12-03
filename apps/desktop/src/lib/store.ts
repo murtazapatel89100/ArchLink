@@ -1,4 +1,4 @@
-import { createStore } from "solid-js/store";
+import { createStore } from "solid-js";
 import {
   type ApiTokenItem,
   INITIAL_LINKS,
@@ -57,70 +57,105 @@ export const findLinkByCode = (code: string) => state.links.find((l) => l.code =
 
 export const actions = {
   signIn(method: AuthMethod) {
-    setState({ signedIn: true, authMethod: method });
+    setState((s) => {
+      s.signedIn = true;
+      s.authMethod = method;
+    });
   },
   signOut() {
-    setState({ signedIn: false });
+    setState((s) => {
+      s.signedIn = false;
+    });
   },
   setAdmin(isAdmin: boolean) {
-    setState({ isAdmin });
+    setState((s) => {
+      s.isAdmin = isAdmin;
+    });
   },
 
   addLink(link: ShortLinkItem) {
-    setState("links", (prev) => [link, ...prev]);
+    setState((s) => {
+      s.links.unshift(link);
+    });
   },
   deleteLink(id: string) {
-    setState("links", (prev) => prev.filter((l) => l.id !== id));
+    setState((s) => {
+      s.links = s.links.filter((l) => l.id !== id);
+    });
   },
 
   createToken(token: ApiTokenItem) {
-    setState("tokens", (prev) => [token, ...prev]);
+    setState((s) => {
+      s.tokens.unshift(token);
+    });
   },
   revokeToken(id: string) {
-    setState("tokens", (prev) => prev.filter((t) => t.id !== id));
+    setState((s) => {
+      s.tokens = s.tokens.filter((t) => t.id !== id);
+    });
   },
 
   toggleUserActive(id: string) {
-    setState(
-      "users",
-      (u) => u.id === id,
-      "active",
-      (active) => !active,
-    );
+    setState((s) => {
+      const user = s.users.find((u) => u.id === id);
+      if (user) user.active = !user.active;
+    });
   },
 
   selectProfile(id: string) {
     const profile = state.profiles.find((p) => p.id === id);
-    setState({ activeProfileId: id, offline: profile ? !profile.healthy : false });
+    setState((s) => {
+      s.activeProfileId = id;
+      s.offline = profile ? !profile.healthy : false;
+    });
     return profile;
   },
   addProfile(profile: ServerProfile) {
-    setState("profiles", (prev) => [...prev, profile]);
+    setState((s) => {
+      s.profiles.push(profile);
+    });
   },
   removeProfile(id: string) {
-    setState("profiles", (prev) => prev.filter((p) => p.id !== id));
+    setState((s) => {
+      s.profiles = s.profiles.filter((p) => p.id !== id);
+    });
   },
   setDefaultProfile(id: string) {
-    setState("profiles", {}, (p) => ({ isDefault: p.id === id }));
+    setState((s) => {
+      for (const p of s.profiles) p.isDefault = p.id === id;
+    });
   },
 
   setTheme(theme: ThemeSetting) {
-    setState({ theme });
+    setState((s) => {
+      s.theme = theme;
+    });
   },
   toggleSidebar() {
-    setState("sidebarCollapsed", (v) => !v);
+    setState((s) => {
+      s.sidebarCollapsed = !s.sidebarCollapsed;
+    });
   },
   setOffline(offline: boolean) {
-    setState({ offline });
+    setState((s) => {
+      s.offline = offline;
+    });
   },
 
   setCommandOpen(open: boolean | ((prev: boolean) => boolean)) {
-    setState("commandOpen", open);
+    setState((s) => {
+      s.commandOpen = typeof open === "function" ? open(s.commandOpen) : open;
+    });
   },
   openCreateModal(initialUrl = "") {
-    setState("createModal", { open: true, initialUrl });
+    setState((s) => {
+      s.createModal.open = true;
+      s.createModal.initialUrl = initialUrl;
+    });
   },
   closeCreateModal() {
-    setState("createModal", "open", false);
+    setState((s) => {
+      s.createModal.open = false;
+    });
   },
 };

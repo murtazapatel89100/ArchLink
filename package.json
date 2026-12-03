@@ -1,7 +1,7 @@
 {
   "name": "archlink-monorepo",
   "private": true,
-  "packageManager": "pnpm@11.21.0",
+  "packageManager": "pnpm@12.26.0",
   "version": "0.1.0",
   "scripts": {
     "hooks:install": "git config core.hooksPath .githooks"

@@ -1,3 +1,4 @@
+import { createMemo, createSignal, Match, Show, Switch } from "solid-js";
 import {
   AlertTriangle,
   Calendar,
@@ -8,8 +9,7 @@ import {
   Link2,
   RotateCcw,
   X,
-} from "lucide-solid";
-import { createMemo, createSignal, Match, Show, Switch } from "solid-js";
+} from "@/components/icons";
 import { Button, QrCodeCard, SegmentedControl } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { RESERVED_WORDS, type ShortLinkItem } from "@/lib/mock-data";
@@ -44,14 +44,15 @@ export interface CreateLinkFormProps {
 export function CreateLinkForm(props: CreateLinkFormProps) {
   const host = () => activeProfile().host;
 
-  const [targetUrl, setTargetUrl] = createSignal(
-    props.initialUrl || "https://github.com/murtazapatel89100/ArchLink/releases/tag/v1.4.2",
+  // Function form: seeded from props (a writable derived signal), editable afterwards.
+  const [targetUrl, setTargetUrl] = createSignal(() => props.initialUrl ?? "");
+  const [alias, setAlias] = createSignal<string>(() =>
+    props.simulateError === "409" ? "promo" : "",
   );
-  const [alias, setAlias] = createSignal(props.simulateError === "409" ? "promo" : "");
   const [expiry, setExpiry] = createSignal<ExpiryOption>("never");
   const [customDate, setCustomDate] = createSignal("2026-04-15T18:00");
   const [simulatedError, setSimulatedError] = createSignal<SimulatedCreateError>(
-    props.simulateError ?? "none",
+    () => props.simulateError ?? "none",
   );
   const [createdLink, setCreatedLink] = createSignal<ShortLinkItem | null>(null);
   const [copiedUrl, setCopiedUrl] = createSignal(false);

@@ -1,5 +1,5 @@
-import { Minus, Copy as RestoreIcon, Search, Square, X } from "lucide-solid";
-import { createSignal, onCleanup, onMount, Show } from "solid-js";
+import { createSignal, onSettled, Show } from "solid-js";
+import { Minus, Copy as RestoreIcon, Search, Square, X } from "@/components/icons";
 import { ArchLogoTile } from "@/components/ui";
 import {
   closeWindow,
@@ -18,10 +18,9 @@ export function TitleBar(props: TitleBarProps) {
 
   const syncMaximized = async () => setMaximized(await isWindowMaximized());
 
-  onMount(() => {
+  onSettled(() => {
     void syncMaximized();
-    const stop = onWindowResized(() => void syncMaximized());
-    onCleanup(stop);
+    return onWindowResized(() => void syncMaximized());
   });
 
   const toggleMaximize = async () => {

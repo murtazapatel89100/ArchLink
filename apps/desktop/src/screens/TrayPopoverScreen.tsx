@@ -1,5 +1,5 @@
-import { Check, ClipboardPaste, Copy, RotateCcw } from "lucide-solid";
 import { createSignal, Show } from "solid-js";
+import { Check, ClipboardPaste, Copy, RotateCcw } from "@/components/icons";
 import { ArchLogoTile, Button } from "@/components/ui";
 import { actions, activeProfile } from "@/lib/store";
 import { pushToast } from "@/lib/toast";

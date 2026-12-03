@@ -1,7 +1,7 @@
 import { useNavigate } from "@solidjs/router";
-import { ArrowUpRight, TrendingUp } from "lucide-solid";
 import { createSignal, For } from "solid-js";
 import { ClicksAreaChart, Sparkline } from "@/components/charts";
+import { ArrowUpRight, TrendingUp } from "@/components/icons";
 import { DomainBadge, FlagIcon, SegmentedControl, StatusPill } from "@/components/ui";
 import { GLOBAL_DAILY_CLICKS } from "@/lib/mock-data";
 import { activeProfile, state } from "@/lib/store";

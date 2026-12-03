@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { cn } from "@/lib/cn";
 
 export function Kbd(props: { children: JSX.Element; class?: string }) {
