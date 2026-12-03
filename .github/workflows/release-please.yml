@@ -116,7 +116,7 @@ jobs:
 
       - name: Publish to AUR
         if: matrix.platform == 'ubuntu-22.04' && env.AUR_KEY != ''
-        uses: KSXGitHub/github-actions-deploy-aur@v4.0.0
+        uses: KSXGitHub/github-actions-deploy-aur@v4.2.0
         with:
           pkgname: archlink
           pkgbuild: ./aur_pkg/PKGBUILD
