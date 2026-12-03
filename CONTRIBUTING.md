@@ -37,19 +37,28 @@ The repository is a monorepo — see the [README](README.md#repository-layout) a
    # in apps/desktop/
    pnpm check            # Biome lint + format (pnpm check:fix to auto-fix)
    pnpm typecheck
+   pnpm test             # Vitest unit tests (*.test.ts next to the code)
    pnpm build-storybook
 
    # in apps/desktop/src-tauri/
    cargo fmt -- --check
    cargo clippy --workspace --all-targets --all-features -- -D warnings
+   cargo test
+
+   # in apps/web/
+   pnpm lint && pnpm typecheck && pnpm build
    ```
+
+   CI only runs the jobs for the apps your change touches.
 
 4. **Docs** — if users or API clients will notice the change, update the relevant page in [`docs/`](docs).
 5. **Commit** using [Conventional Commits](https://www.conventionalcommits.org/), e.g.
    `feat(desktop): add QR download`, `fix(api): return 410 for expired links`, `docs: explain tokens`.
    Scopes: `api` `web` `desktop` `cli` `core` `docs` `ci`. Versions and the [changelog](CHANGELOG.md) are
    generated from these by release-please, so the prefix matters.
-6. **Open a pull request** against `main` and fill in the template. CI must be green before merging.
+6. **Open a pull request** against `main` and fill in the template. The **PR title** must follow
+   Conventional Commits too (checked by the `pr-title` workflow) — PRs are squash-merged, so the title is
+   what lands in the changelog. CI and CodeQL must be green before merging.
 
 ## Releases
 

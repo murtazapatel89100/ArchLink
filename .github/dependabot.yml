@@ -4,14 +4,32 @@ updates:
     directory: /apps/desktop
     schedule: { interval: weekly }
     commit-message: { prefix: "chore(deps)" }
+    ignore:
+      # Solid 2 is a breaking rewrite (and @solidjs/router 2 requires it) — migrate deliberately.
+      - dependency-name: "solid-js"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@solidjs/router"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vite-plugin-solid"
+        update-types: ["version-update:semver-major"]
     groups:
       storybook: { patterns: ["storybook", "storybook-*", "@storybook/*"] }
       tauri: { patterns: ["@tauri-apps/*"] }
       solid: { patterns: ["solid-js", "@solidjs/*", "vite-plugin-solid", "lucide-solid"] }
+      tooling: { patterns: ["@biomejs/*", "typescript", "vite", "vitest", "jsdom", "tailwindcss", "@tailwindcss/*"] }
+  - package-ecosystem: npm
+    directory: /apps/web
+    schedule: { interval: weekly }
+    commit-message: { prefix: "chore(deps)" }
+    groups:
+      next: { patterns: ["next", "react", "react-dom", "@types/react", "@types/react-dom"] }
+      tooling: { patterns: ["@biomejs/*", "typescript", "tailwindcss", "@tailwindcss/*"] }
   - package-ecosystem: cargo
     directory: /apps/desktop/src-tauri
     schedule: { interval: weekly }
     commit-message: { prefix: "chore(deps)" }
+    groups:
+      tauri: { patterns: ["tauri", "tauri-*"] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

@@ -15,6 +15,8 @@ Tauri 2 app for Linux, macOS and Windows. **SolidJS** + Vite + Tailwind CSS v4 U
 | `pnpm storybook`                | Component explorer at http://localhost:6006                                  |
 | `pnpm build-storybook`          | Static Storybook in `storybook-static/`                                      |
 | `pnpm typecheck`                | `tsc --noEmit`                                                               |
+| `pnpm test` / `pnpm test:watch` | Vitest unit tests (jsdom)                                                    |
+| `pnpm test:rust`                | `cargo test` for the Tauri crate                                             |
 | `pnpm check` / `pnpm check:fix` | Biome lint + format check / apply fixes                                      |
 | `pnpm format`                   | Biome format + `cargo fmt`                                                   |
 | `pnpm lint:rust`                | `cargo fmt --check` + `cargo clippy -D warnings`                             |

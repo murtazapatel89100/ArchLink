@@ -4,10 +4,13 @@ set -e
 
 echo "Running pre-commit checks..."
 
-echo "1/2 Checking SolidJS files in apps/desktop..."
+echo "1/3 Biome on apps/desktop..."
 (cd apps/desktop && pnpm dlx @biomejs/biome check --staged --no-errors-on-unmatched)
 
-echo "2/2 Checking Rust code in apps/desktop/src-tauri..."
+echo "2/3 Biome on apps/web..."
+(cd apps/web && pnpm dlx @biomejs/biome check --staged --no-errors-on-unmatched)
+
+echo "3/3 Rust in apps/desktop/src-tauri..."
 (cd apps/desktop/src-tauri && cargo fmt -- --check && cargo clippy --workspace --all-targets --all-features -- -D warnings)
 
 echo "All checks passed! 🎉"

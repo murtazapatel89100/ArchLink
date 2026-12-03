@@ -17,7 +17,7 @@ jobs:
     outputs:
       release_created: ${{ steps.release.outputs.releases_created }}
     steps:
-      - uses: googleapis/release-please-action@v4
+      - uses: googleapis/release-please-action@v5
         id: release
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -39,7 +39,7 @@ jobs:
       AUR_KEY: ${{ secrets.AUR_PUBLISHABLE_KEY }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Install dependencies (Ubuntu)
         if: matrix.platform == 'ubuntu-22.04'
@@ -48,7 +48,7 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6.0.0
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -65,7 +65,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Tauri app & upload to release
-        uses: tauri-apps/tauri-action@v0
+        uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -74,8 +74,7 @@ jobs:
           releaseName: "ArchLink v__VERSION__"
           releaseDraft: false
           prerelease: false
-          includeRelease: true
-          includeUpdaterJson: false
+          uploadUpdaterJson: false
 
       - name: Generate PKGBUILD for AUR
         if: matrix.platform == 'ubuntu-22.04'
@@ -116,7 +115,7 @@ jobs:
 
       - name: Publish to AUR
         if: matrix.platform == 'ubuntu-22.04' && env.AUR_KEY != ''
-        uses: KSXGitHub/github-actions-deploy-aur@v4.0.0
+        uses: KSXGitHub/github-actions-deploy-aur@v4.2.0
         with:
           pkgname: archlink
           pkgbuild: ./aur_pkg/PKGBUILD

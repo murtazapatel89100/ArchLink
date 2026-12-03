@@ -22,7 +22,8 @@ For UI changes, before and after (Storybook links welcome).
 ## Checklist
 
 - [ ] The title follows Conventional Commits (`feat:`, `fix:`, `docs:`, …) — it becomes the changelog entry
-- [ ] `pnpm check` and `pnpm typecheck` pass in `apps/desktop` (if the desktop changed)
+- [ ] `pnpm check`, `pnpm typecheck` and `pnpm test` pass in `apps/desktop` (if the desktop changed)
+- [ ] `pnpm lint`, `pnpm typecheck` and `pnpm build` pass in `apps/web` (if the web app changed)
 - [ ] `cargo fmt -- --check` and `cargo clippy --workspace --all-targets --all-features -- -D warnings` pass (if Rust changed)
 - [ ] Stories added or updated for new/changed UI components
 - [ ] Docs updated (`docs/api.md`, `docs/configuration.md`, `docs/cli.md` as relevant)
