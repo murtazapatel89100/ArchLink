@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Pre-commit hook for ArchLink. Enable once per clone: pnpm hooks:install
+set -e
+
+echo "Running pre-commit checks..."
+
+echo "1/2 Checking SolidJS files in apps/desktop..."
+(cd apps/desktop && pnpm dlx @biomejs/biome check --staged --no-errors-on-unmatched)
+
+echo "2/2 Checking Rust code in apps/desktop/src-tauri..."
+(cd apps/desktop/src-tauri && cargo fmt -- --check && cargo clippy --workspace --all-targets --all-features -- -D warnings)
+
+echo "All checks passed! 🎉"

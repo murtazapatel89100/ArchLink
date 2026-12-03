@@ -1,0 +1,137 @@
+name: release-please
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.releases_created }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  desktop:
+    needs: release-please
+    if: |
+      always() &&
+      (needs.release-please.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch')
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ubuntu-22.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.platform }}
+    env:
+      # Publishing to the AUR is skipped until this secret is configured.
+      AUR_KEY: ${{ secrets.AUR_PUBLISHABLE_KEY }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Install dependencies (Ubuntu)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6.0.0
+        with:
+          node-version: 22
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          standalone: true
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        working-directory: ./apps/desktop
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Tauri app & upload to release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: ./apps/desktop
+          tagName: v__VERSION__
+          releaseName: "ArchLink v__VERSION__"
+          releaseDraft: false
+          prerelease: false
+          includeRelease: true
+          includeUpdaterJson: false
+
+      - name: Generate PKGBUILD for AUR
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          VERSION=$(grep '"version"' apps/desktop/src-tauri/tauri.conf.json | head -1 | awk -F '"' '{print $4}')
+          DEB_FILE=$(find ./apps/desktop/src-tauri/target/release/bundle/deb -name "*.deb" | head -n 1)
+          DEB_NAME=$(basename "$DEB_FILE")
+          SHA256=$(sha256sum "$DEB_FILE" | awk '{ print $1 }')
+
+          mkdir -p aur_pkg
+          cat << EOF > aur_pkg/PKGBUILD
+          pkgname=archlink
+          pkgver=$VERSION
+          pkgrel=1
+          pkgdesc="Self-hosted URL shortener with click analytics — part of the Arch suite."
+          arch=('x86_64')
+          url="https://github.com/${{ github.repository }}"
+          license=('MIT')
+          depends=('webkit2gtk-4.1' 'gtk3' 'cairo' 'pango' 'glib2' 'openssl' 'libayatana-appindicator')
+          provides=('archlink')
+          conflicts=('archlink')
+          source=("\$pkgname-\$pkgver.deb::\$url/releases/download/v\$pkgver/${DEB_NAME}")
+          sha256sums=('${SHA256}')
+
+          package() {
+            bsdtar -xf "\$srcdir/\$pkgname-\$pkgver.deb" -C "\$srcdir"
+
+            # The data tarball might be compressed with different algorithms
+            if [ -f "\$srcdir/data.tar.gz" ]; then
+              tar -xzf "\$srcdir/data.tar.gz" -C "\$pkgdir"
+            elif [ -f "\$srcdir/data.tar.xz" ]; then
+              tar -xJf "\$srcdir/data.tar.xz" -C "\$pkgdir"
+            elif [ -f "\$srcdir/data.tar.zst" ]; then
+              tar -I zstd -xf "\$srcdir/data.tar.zst" -C "\$pkgdir"
+            fi
+          }
+          EOF
+
+      - name: Publish to AUR
+        if: matrix.platform == 'ubuntu-22.04' && env.AUR_KEY != ''
+        uses: KSXGitHub/github-actions-deploy-aur@v4.0.0
+        with:
+          pkgname: archlink
+          pkgbuild: ./aur_pkg/PKGBUILD
+          commit_username: github-actions[bot]
+          commit_email: github-actions[bot]@users.noreply.github.com
+          ssh_private_key: ${{ secrets.AUR_PUBLISHABLE_KEY }}
+          commit_message: "Automated release ${{ github.sha }}"
+          updpkgsums: false
+
+      - name: Output summary
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          echo "## Deployment Summary :rocket:" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Platform | Target | Link |" >> $GITHUB_STEP_SUMMARY
+          echo "|----------|--------|------|" >> $GITHUB_STEP_SUMMARY
+          echo "| 🐙 GitHub | Releases | [View release](https://github.com/${{ github.repository }}/releases) |" >> $GITHUB_STEP_SUMMARY
+          echo "| 🐧 Arch Linux | AUR | [archlink](https://aur.archlinux.org/packages/archlink) |" >> $GITHUB_STEP_SUMMARY

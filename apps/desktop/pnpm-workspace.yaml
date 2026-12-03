@@ -1,0 +1,7 @@
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - "@storybook/addon-a11y@11.0.1"
+  - "@storybook/addon-docs@11.0.1"
+  - storybook-solidjs-vite@11.0.1
+  - storybook@11.0.1

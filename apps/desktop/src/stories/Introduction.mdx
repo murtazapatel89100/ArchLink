@@ -1,0 +1,62 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introduction" />
+
+# ArchLink design system
+
+Components for the **ArchLink desktop app** (Tauri + SolidJS), the second app in the Arch suite.
+ArchLink shares the suite's shell, neutrals and typography with ArchCalc; only the accent
+(cyan `#22D3EE`) and the brand gradient (violet `#8B5CF6` → cyan) are its own.
+
+All tokens live as CSS variables in `src/styles/index.css` and are exposed to Tailwind via
+`@theme inline` (e.g. `bg-app-surface`, `text-accent`, `border-app-border`).
+
+## Color tokens
+
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: "12px" }}>
+  {[
+    ["--app-bg", "#0B0F14"],
+    ["--app-surface", "#111827"],
+    ["--app-surface-secondary", "#1A2233"],
+    ["--app-border", "#2A3441"],
+    ["--text-primary", "#FFFFFF"],
+    ["--text-secondary", "#9CA3AF"],
+    ["--accent", "#22D3EE"],
+    ["--accent-hover", "#06B6D4"],
+    ["--success", "#22C55E"],
+    ["--warning", "#F59E0B"],
+    ["--error", "#EF4444"],
+    ["--brand-from", "#8B5CF6"],
+  ].map(([name, hex]) => (
+    <div key={name} style={{ border: "1px solid #2A3441", borderRadius: "10px", padding: "10px", background: "#0B0F14" }}>
+      <div style={{ height: "40px", borderRadius: "6px", background: `var(${name}, ${hex})`, border: "1px solid rgba(255,255,255,0.1)" }} />
+      <div style={{ marginTop: "8px", fontFamily: "monospace", fontSize: "11px", color: "#FFFFFF" }}>{name}</div>
+      <div style={{ fontFamily: "monospace", fontSize: "10px", color: "#9CA3AF" }}>{hex}</div>
+    </div>
+  ))}
+</div>
+
+Brand gradient (`.brand-gradient`), used sparingly on the logo tile, primary buttons and chart fills:
+
+<div style={{ height: "48px", borderRadius: "12px", backgroundImage: "linear-gradient(135deg, #8B5CF6 0%, #22D3EE 100%)" }} />
+
+A light theme (`[data-theme="light"]`) is defined for the future web dashboard; the desktop app is dark-only.
+
+## Typography
+
+| Role | Font | Style |
+| --- | --- | --- |
+| UI text | **Inter** (Variable, bundled via fontsource) | 14 / regular body, 24 / semibold page titles |
+| Codes, URLs, tokens, numbers | **JetBrains Mono** (Variable) | tabular figures |
+| Section labels | Inter | 12px semibold, UPPERCASE, 0.06em tracking |
+
+## Shape & motion
+
+- Radius: 8px buttons/inputs, 12px cards/modals, full for pills and avatars.
+- 1px `--app-border` borders; shadows only on modals and the primary button glow.
+- Transitions: 150–200ms for colors, 300ms for the sidebar collapse.
+- Icons: [Lucide](https://lucide.dev) via `lucide-solid`.
+
+## Further reading
+
+- Architecture decisions: `docs/adr/` — in particular ADR-0014 (SolidJS desktop) and ADR-0015 (Storybook).

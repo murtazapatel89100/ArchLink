@@ -1,0 +1,30 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options: [api, web, desktop, cli, docs]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version, placeholder: "0.1.0 / commit sha" }
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: Include error messages and API error codes. }
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes: { label: Steps to reproduce }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: Expected behavior }
+  - type: input
+    id: env
+    attributes: { label: Environment, placeholder: "OS, browser, DB (SQLite/Postgres), host" }
+  - type: markdown
+    attributes:
+      value: "⚠️ Never paste API keys, tokens, or `.env` contents. Security issues → SECURITY.md."
