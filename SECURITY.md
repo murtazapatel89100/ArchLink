@@ -13,7 +13,7 @@ Security fixes are released for the latest minor version of ArchLink. Please upd
 
 Please **do not** report security vulnerabilities in public GitHub issues.
 
-Use GitHub's [private vulnerability reporting](https://github.com/murtazapatel89100/ArchLink/security/advisories/new) instead. Include:
+Use GitHub's [private vulnerability reporting](https://github.com/murtazapatel89100/ArchLink/security/advisories/new) or email **security@murtazapatel.dev** instead. Include:
 
 - the affected component (api / web / desktop / cli), version and platform,
 - what an attacker could do,

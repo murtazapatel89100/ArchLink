@@ -43,6 +43,13 @@ acceptable behavior and will take appropriate and fair corrective action in
 response to any behavior that they deem inappropriate, threatening, offensive,
 or harmful.
 
+## Reporting
+
+Instances of abusive, harassing, or otherwise unacceptable behavior may be
+reported to the maintainer at **conduct@murtazapatel.dev**. All complaints will
+be reviewed and investigated promptly and fairly, and the privacy of the
+reporter will be respected.
+
 ## Attribution
 
 This Code of Conduct is adapted from the [Contributor Covenant][homepage],

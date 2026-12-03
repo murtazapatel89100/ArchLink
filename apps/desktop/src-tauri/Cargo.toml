@@ -2,7 +2,10 @@
 name = "archlink"
 version = "0.1.0"
 description = "ArchLink desktop — self-hosted URL shortener"
-authors = ["Murtaza Patel"]
+authors = ["Murtaza Hakem Patel"]
+license = "MIT"
+repository = "https://github.com/murtazapatel89100/ArchLink"
+homepage = "https://archlink.murtazapatel.dev"
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

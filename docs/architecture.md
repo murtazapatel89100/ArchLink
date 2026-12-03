@@ -160,7 +160,7 @@ Four aggregate queries over `clicks` filtered by `link_id` and time window, serv
 - The webview has no network access to the API; all calls are Rust IPC commands. Keeps credentials out
   of JS and avoids CORS.
 - **Profiles:** `{id, name, base_url}` in the store; credential in the OS keychain
-  (service `dev.archlink.desktop`, account = profile id).
+  (service `dev.murtazapatel.archlink`, account = profile id).
 - **Google login:** core opens the system browser, listens on a loopback port, completes PKCE.
 - **Shorten clipboard** (default `Ctrl/Cmd+Shift+L`): read clipboard → validate → create → write short
   URL back → notification.

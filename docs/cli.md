@@ -40,7 +40,7 @@ token server-side before deleting it locally.
 
 1. `--token <value>` flag
 2. `ARCHLINK_TOKEN` environment variable
-3. OS keychain entry for the active profile (service `dev.archlink.cli`, account = profile name)
+3. OS keychain entry for the active profile (service `dev.murtazapatel.archlink.cli`, account = profile name)
 4. `token` field in the config file — **only** used when no keychain is available (headless servers,
    CI); the CLI warns and requires the file to be mode `0600`
 
@@ -52,7 +52,7 @@ The first one found wins. `--token` and `ARCHLINK_TOKEN` are never written to di
 
 ## Configuration
 
-Path: `$XDG_CONFIG_HOME/archlink/config.toml` (Linux), `~/Library/Application Support/dev.archlink.cli/config.toml`
+Path: `$XDG_CONFIG_HOME/archlink/config.toml` (Linux), `~/Library/Application Support/dev.murtazapatel.archlink.cli/config.toml`
 (macOS), `%APPDATA%\archlink\config.toml` (Windows).
 
 ```toml
