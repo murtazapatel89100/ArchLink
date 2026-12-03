@@ -39,7 +39,7 @@ jobs:
       AUR_KEY: ${{ secrets.AUR_PUBLISHABLE_KEY }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Install dependencies (Ubuntu)
         if: matrix.platform == 'ubuntu-22.04'
