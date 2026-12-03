@@ -1,5 +1,5 @@
-import { Check } from "lucide-solid";
 import { Show } from "solid-js";
+import { Check } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
 export interface CheckboxProps {
@@ -17,7 +17,7 @@ export function Checkbox(props: CheckboxProps) {
       <button
         type="button"
         role="checkbox"
-        aria-checked={props.checked}
+        aria-checked={props.checked ? "true" : "false"}
         onClick={(e) => {
           e.stopPropagation();
           props.onChange(!props.checked);

@@ -1,5 +1,5 @@
-import { Ban, Check, Shield, UserCheck, UserX } from "lucide-solid";
 import { For, Show } from "solid-js";
+import { Ban, Check, Shield, UserCheck, UserX } from "@/components/icons";
 import { Button } from "@/components/ui";
 import { actions, state } from "@/lib/store";
 import { pushToast } from "@/lib/toast";

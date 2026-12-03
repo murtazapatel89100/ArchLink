@@ -1,15 +1,10 @@
 /* @refresh reload */
-import { HashRouter } from "@solidjs/router";
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
 import App from "./App";
-import { AppRoutes } from "./routes";
+import { Router } from "./routes";
 import "./styles/index.css";
 
 render(
-  () => (
-    <HashRouter root={App}>
-      <AppRoutes />
-    </HashRouter>
-  ),
+  () => <Router>{(props) => <App>{props.children}</App>}</Router>,
   document.getElementById("root") as HTMLElement,
 );

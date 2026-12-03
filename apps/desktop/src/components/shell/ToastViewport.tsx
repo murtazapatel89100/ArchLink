@@ -1,5 +1,5 @@
-import { AlertCircle, CheckCircle2, Info, X } from "lucide-solid";
 import { For, Match, Show, Switch } from "solid-js";
+import { AlertCircle, CheckCircle2, Info, X } from "@/components/icons";
 import { dismissToast, toasts } from "@/lib/toast";
 
 export function ToastViewport() {

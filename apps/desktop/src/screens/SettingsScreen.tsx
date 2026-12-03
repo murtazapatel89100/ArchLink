@@ -1,6 +1,7 @@
 import { useNavigate } from "@solidjs/router";
 import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { createSignal, createStore, For, Match, onSettled, Show, Switch } from "solid-js";
 import {
   Activity,
   Calculator,
@@ -13,9 +14,7 @@ import {
   Star,
   Trash2,
   XCircle,
-} from "lucide-solid";
-import { createSignal, For, Match, onMount, Show, Switch } from "solid-js";
-import { createStore } from "solid-js/store";
+} from "@/components/icons";
 import { ArchLogoTile, Button, Modal, Toggle } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { ServerProfile } from "@/lib/mock-data";
@@ -40,9 +39,9 @@ function openExternal(url: string) {
 
 export function SettingsScreen() {
   const navigate = useNavigate();
-  // Signal (not a resource) so an outer <Suspense> never blanks the screen while it loads.
+  // Plain signal filled after mount, so the screen never waits on a <Loading> boundary for it.
   const [version, setVersion] = createSignal(FALLBACK_VERSION);
-  onMount(() => {
+  onSettled(() => {
     if (inTauri()) void getVersion().then(setVersion);
   });
   const [shortcut, setShortcut] = createSignal("Ctrl+Shift+L");
@@ -59,8 +58,16 @@ export function SettingsScreen() {
   const [checkingUpdate, setCheckingUpdate] = createSignal(false);
 
   const runConnectionTest = (prof: ServerProfile) => {
-    setTestResults(prof.id, "testing");
-    setTimeout(() => setTestResults(prof.id, prof.healthy ? "ok" : "fail"), 380);
+    setTestResults((r) => {
+      r[prof.id] = "testing";
+    });
+    setTimeout(
+      () =>
+        setTestResults((r) => {
+          r[prof.id] = prof.healthy ? "ok" : "fail";
+        }),
+      380,
+    );
   };
 
   const handleRecordKey = (e: KeyboardEvent) => {
@@ -180,7 +187,7 @@ export function SettingsScreen() {
                       type="button"
                       title={prof.isDefault ? "Default server" : "Set as default server"}
                       aria-label={prof.isDefault ? "Default server" : "Set as default server"}
-                      aria-pressed={prof.isDefault}
+                      aria-pressed={prof.isDefault ? "true" : "false"}
                       onClick={() => {
                         actions.setDefaultProfile(prof.id);
                         pushToast(`Set "${prof.name}" as default server`, "success");

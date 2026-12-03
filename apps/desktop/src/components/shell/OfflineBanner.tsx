@@ -1,5 +1,5 @@
-import { RefreshCw, WifiOff } from "lucide-solid";
 import { Show } from "solid-js";
+import { RefreshCw, WifiOff } from "@/components/icons";
 import { actions, activeProfile, state } from "@/lib/store";
 import { pushToast } from "@/lib/toast";
 

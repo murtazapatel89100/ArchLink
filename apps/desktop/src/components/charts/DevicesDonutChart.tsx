@@ -62,7 +62,7 @@ export function DevicesDonutChart(props: { devices: DeviceStat[] }) {
         <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
           <span class="font-mono text-[18px] font-semibold text-text-primary tabular-nums">
             <Show when={activeDevice()} fallback={total().toLocaleString()}>
-              {(d) => `${d().percentage}%`}
+              {(d) => <>{d().percentage}%</>}
             </Show>
           </span>
           <span class="text-[11px] text-text-secondary">{activeDevice()?.type ?? "Total"}</span>

@@ -1,4 +1,5 @@
-import { type JSX, splitProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { omit } from "solid-js";
 import { cn } from "@/lib/cn";
 import { Tooltip, type TooltipSide } from "./Tooltip";
 
@@ -19,7 +20,8 @@ export interface IconButtonProps extends JSX.ButtonHTMLAttributes<HTMLButtonElem
 }
 
 export function IconButton(props: IconButtonProps) {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "label",
     "shortcut",
     "tooltipSide",
@@ -27,22 +29,22 @@ export function IconButton(props: IconButtonProps) {
     "size",
     "children",
     "class",
-  ]);
+  );
 
   return (
-    <Tooltip label={local.label} shortcut={local.shortcut} side={local.tooltipSide}>
+    <Tooltip label={props.label} shortcut={props.shortcut} side={props.tooltipSide}>
       <button
         type="button"
-        aria-label={local.label}
+        aria-label={props.label}
         class={cn(
           "inline-flex items-center justify-center rounded-[8px] transition-colors duration-150 cursor-pointer disabled:opacity-40",
-          local.size === "sm" ? "h-7 w-7" : "h-8 w-8",
-          VARIANT[local.variant ?? "ghost"],
-          local.class,
+          props.size === "sm" ? "h-7 w-7" : "h-8 w-8",
+          VARIANT[props.variant ?? "ghost"],
+          props.class,
         )}
         {...rest}
       >
-        {local.children}
+        {props.children}
       </button>
     </Tooltip>
   );

@@ -1,6 +1,7 @@
 # ArchLink Desktop
 
-Tauri 2 app for Linux, macOS and Windows. **SolidJS** + Vite + Tailwind CSS v4 UI, Rust core.
+Tauri 2 app for Linux, macOS and Windows. **Solid 2** + Vite + Tailwind CSS v4 UI, Tabler icons
+(`solid-icons`), Rust core.
 
 > **Status:** UI implemented on **mock data** (`src/lib/mock-data.ts`). The `actions` in
 > `src/lib/store.ts` are the seam where Tauri `invoke()` calls into `archlink-core` will be wired.
@@ -17,6 +18,7 @@ Tauri 2 app for Linux, macOS and Windows. **SolidJS** + Vite + Tailwind CSS v4 U
 | `pnpm typecheck`                | `tsc --noEmit`                                                               |
 | `pnpm test` / `pnpm test:watch` | Vitest unit tests (jsdom)                                                    |
 | `pnpm test:rust`                | `cargo test` for the Tauri crate                                             |
+| `pnpm test:e2e`                 | Playwright end-to-end tests (fail on console errors / Solid diagnostics)     |
 | `pnpm check` / `pnpm check:fix` | Biome lint + format check / apply fixes                                      |
 | `pnpm format`                   | Biome format + `cargo fmt`                                                   |
 | `pnpm lint:rust`                | `cargo fmt --check` + `cargo clippy -D warnings`                             |

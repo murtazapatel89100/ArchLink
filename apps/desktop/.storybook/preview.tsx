@@ -1,6 +1,13 @@
-import { HashRouter, Route } from "@solidjs/router";
+import { createRouter, memoryHistory } from "@solidjs/router";
 import type { Preview } from "storybook-solidjs-vite";
 import "../src/styles/index.css";
+
+// Screens call useNavigate/useParams, so stories render inside a router. The story itself is the root
+// layout; navigation inside Storybook just updates this in-memory history.
+const StoryRouter = createRouter({
+  history: memoryHistory("/"),
+  routes: [{ path: "*all", component: () => null }],
+});
 
 export default {
   parameters: {
@@ -16,20 +23,17 @@ export default {
   },
   initialGlobals: { backgrounds: { value: "app" } },
   decorators: [
-    // Every story renders inside a router (screens use <A>/useNavigate) and the dark theme root.
+    // Every story renders inside a router (screens use useNavigate) and the dark theme root.
     (Story) => {
       document.documentElement.dataset.theme = "dark";
       return (
-        <HashRouter>
-          <Route
-            path="*"
-            component={() => (
-              <div class="min-h-screen bg-app-bg p-6 text-text-primary">
-                <Story />
-              </div>
-            )}
-          />
-        </HashRouter>
+        <StoryRouter>
+          {() => (
+            <div class="min-h-screen bg-app-bg p-6 text-text-primary">
+              <Story />
+            </div>
+          )}
+        </StoryRouter>
       );
     },
   ],

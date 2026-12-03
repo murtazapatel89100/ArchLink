@@ -1,4 +1,7 @@
 import { useNavigate, useParams } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { ClicksAreaChart, DevicesDonutChart } from "@/components/charts";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -11,9 +14,7 @@ import {
   Trash2,
   TrendingDown,
   TrendingUp,
-} from "lucide-solid";
-import { createMemo, createSignal, For, type JSX, Show } from "solid-js";
-import { ClicksAreaChart, DevicesDonutChart } from "@/components/charts";
+} from "@/components/icons";
 import {
   Button,
   ConfirmDialog,
@@ -359,7 +360,11 @@ function LinkDetailView(props: { link: ShortLinkItem }) {
               </div>
               <div class="mt-2 font-mono text-[11px] text-text-secondary tabular-nums">
                 <Show when={topCountry()} fallback="No geo data">
-                  {(c) => `${c().clicks.toLocaleString()} clicks (${c().percentage}%)`}
+                  {(c) => (
+                    <>
+                      {c().clicks.toLocaleString()} clicks ({c().percentage}%)
+                    </>
+                  )}
                 </Show>
               </div>
             </Card>
@@ -374,7 +379,11 @@ function LinkDetailView(props: { link: ShortLinkItem }) {
               </div>
               <div class="mt-2 font-mono text-[11px] text-text-secondary tabular-nums">
                 <Show when={topReferrer()} fallback="—">
-                  {(r) => `${r().clicks.toLocaleString()} clicks (${r().percentage}%)`}
+                  {(r) => (
+                    <>
+                      {r().clicks.toLocaleString()} clicks ({r().percentage}%)
+                    </>
+                  )}
                 </Show>
               </div>
             </Card>

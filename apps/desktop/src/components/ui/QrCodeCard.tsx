@@ -1,5 +1,5 @@
-import { Check, Copy, Download, ExternalLink } from "lucide-solid";
-import { createMemo, createSignal, For, Index, Show } from "solid-js";
+import { createMemo, createSignal, Repeat, Show } from "solid-js";
+import { Check, Copy, Download, ExternalLink } from "@/components/icons";
 import { Button } from "./Button";
 
 const SIZE = 21;
@@ -99,24 +99,17 @@ export function QrCodeCard(props: QrCodeCardProps) {
           aria-label={`QR code for ${props.shortUrl}`}
         >
           <rect width="25" height="25" fill="#FFFFFF" />
-          <Index each={cells()}>
-            {(row, r) => (
-              <For each={row()}>
-                {(on, c) => (
-                  <Show when={on}>
-                    <rect
-                      x={c() + 2}
-                      y={r + 2}
-                      width="0.92"
-                      height="0.92"
-                      rx="0.18"
-                      fill="#0B0F14"
-                    />
+          <Repeat count={SIZE}>
+            {(r) => (
+              <Repeat count={SIZE}>
+                {(c) => (
+                  <Show when={cells()[r][c]}>
+                    <rect x={c + 2} y={r + 2} width="0.92" height="0.92" rx="0.18" fill="#0B0F14" />
                   </Show>
                 )}
-              </For>
+              </Repeat>
             )}
-          </Index>
+          </Repeat>
         </svg>
       </div>
       <div class="mt-3 font-mono text-[12px] text-accent">{props.shortUrl}</div>

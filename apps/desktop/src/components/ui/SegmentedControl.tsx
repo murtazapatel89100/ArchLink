@@ -27,7 +27,7 @@ export function SegmentedControl<T extends string>(props: SegmentedControlProps<
             <button
               type="button"
               role="tab"
-              aria-selected={active()}
+              aria-selected={active() ? "true" : "false"}
               onClick={() => props.onChange(opt.value)}
               class={cn(
                 "inline-flex items-center gap-1.5 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer",

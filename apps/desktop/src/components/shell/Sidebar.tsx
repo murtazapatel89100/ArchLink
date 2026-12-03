@@ -1,4 +1,6 @@
 import { useLocation, useNavigate } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
+import { createSignal, For, Show } from "solid-js";
 import {
   BarChart3,
   Check,
@@ -12,8 +14,7 @@ import {
   PlusCircle,
   Settings,
   Users,
-} from "lucide-solid";
-import { createSignal, For, type JSX, Show } from "solid-js";
+} from "@/components/icons";
 import { ArchLogoTile, IconButton, Tooltip } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { actions, activeProfile, state } from "@/lib/store";
@@ -115,7 +116,7 @@ export function Sidebar() {
       <button
         type="button"
         aria-label={collapsed() ? item.label : undefined}
-        aria-current={isActive() ? "page" : undefined}
+        aria-current={(isActive() ? "page" : undefined) ? "true" : "false"}
         onClick={() => navigate(item.path)}
         class={cn(
           "relative flex w-full items-center rounded-[8px] px-3 py-2 text-[14px] transition-colors duration-150 cursor-pointer",
@@ -202,7 +203,7 @@ export function Sidebar() {
           <button
             type="button"
             aria-label="Close profile menu"
-            tabIndex={-1}
+            tabindex={-1}
             class="fixed inset-0 z-30 cursor-default"
             onClick={() => setProfileMenuOpen(false)}
           />
@@ -285,7 +286,7 @@ export function Sidebar() {
           type="button"
           onClick={() => setProfileMenuOpen((v) => !v)}
           aria-label="Switch server profile"
-          aria-expanded={profileMenuOpen()}
+          aria-expanded={profileMenuOpen() ? "true" : "false"}
           class={cn(
             "flex w-full items-center rounded-[8px] p-1.5 hover:bg-app-surface-secondary transition-colors cursor-pointer",
             collapsed() ? "justify-center" : "gap-2.5",

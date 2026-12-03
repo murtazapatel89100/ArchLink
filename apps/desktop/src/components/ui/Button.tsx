@@ -1,5 +1,6 @@
-import { Loader2 } from "lucide-solid";
-import { type JSX, Show, splitProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { omit, Show } from "solid-js";
+import { Loader2 } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
@@ -24,7 +25,8 @@ export interface ButtonProps extends JSX.ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 export function Button(props: ButtonProps) {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "variant",
     "size",
     "loading",
@@ -34,25 +36,25 @@ export function Button(props: ButtonProps) {
     "disabled",
     "class",
     "type",
-  ]);
+  );
 
   return (
     <button
-      type={local.type ?? "button"}
-      disabled={local.disabled || local.loading}
+      type={props.type ?? "button"}
+      disabled={props.disabled || props.loading}
       class={cn(
         "inline-flex items-center justify-center rounded-[8px] transition-all duration-150 ease-out cursor-pointer disabled:opacity-45 disabled:pointer-events-none select-none shrink-0",
-        local.size === "sm" ? "h-7 px-2.5 text-xs gap-1.5" : "h-9 px-3.5 text-[14px] gap-2",
-        VARIANT[local.variant ?? "secondary"],
-        local.class,
+        props.size === "sm" ? "h-7 px-2.5 text-xs gap-1.5" : "h-9 px-3.5 text-[14px] gap-2",
+        VARIANT[props.variant ?? "secondary"],
+        props.class,
       )}
       {...rest}
     >
-      <Show when={local.loading} fallback={local.leftIcon}>
+      <Show when={props.loading} fallback={props.leftIcon}>
         <Loader2 size={15} strokeWidth={1.75} class="animate-spin" />
       </Show>
-      {local.children}
-      <Show when={!local.loading}>{local.rightIcon}</Show>
+      {props.children}
+      <Show when={!props.loading}>{props.rightIcon}</Show>
     </button>
   );
 }

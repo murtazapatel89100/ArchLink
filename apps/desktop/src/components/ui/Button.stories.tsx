@@ -1,5 +1,5 @@
-import { ArrowRight, Plus } from "lucide-solid";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { ArrowRight, Plus } from "@/components/icons";
 import { Button } from "./Button";
 
 const meta = {

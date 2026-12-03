@@ -24,7 +24,7 @@ export function Toggle(props: ToggleProps) {
       <button
         type="button"
         role="switch"
-        aria-checked={props.checked}
+        aria-checked={props.checked ? "true" : "false"}
         onClick={() => props.onChange(!props.checked)}
         class={cn(
           "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors duration-150 cursor-pointer",

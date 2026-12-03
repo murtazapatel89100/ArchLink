@@ -1,4 +1,6 @@
 import { useNavigate } from "@solidjs/router";
+import { createMemo, createSignal, For, Match, Repeat, Show, Switch } from "solid-js";
+import { Sparkline } from "@/components/charts";
 import {
   Check,
   ChevronLeft,
@@ -10,9 +12,7 @@ import {
   QrCode,
   Search,
   Trash2,
-} from "lucide-solid";
-import { createMemo, createSignal, For, Index, Match, Show, Switch } from "solid-js";
-import { Sparkline } from "@/components/charts";
+} from "@/components/icons";
 import {
   Button,
   Checkbox,
@@ -156,7 +156,7 @@ export function LinksScreen(props: LinksScreenProps) {
           <Match when={viewState() === "skeleton"}>
             <div class="rounded-[12px] border border-app-border bg-app-surface overflow-hidden">
               <div class="divide-y divide-app-border">
-                <Index each={Array.from({ length: 6 })}>
+                <Repeat count={6}>
                   {() => (
                     <div class="flex items-center justify-between gap-4 px-5 py-4 animate-pulse">
                       <div class="flex items-center gap-3">
@@ -168,7 +168,7 @@ export function LinksScreen(props: LinksScreenProps) {
                       <div class="h-5 w-20 rounded-full bg-app-surface-secondary" />
                     </div>
                   )}
-                </Index>
+                </Repeat>
               </div>
             </div>
           </Match>
@@ -248,7 +248,7 @@ export function LinksScreen(props: LinksScreenProps) {
                             onKeyDown={(e) => {
                               if (e.key === "Enter") navigate(`/links/${item.code}`);
                             }}
-                            tabIndex={0}
+                            tabindex={0}
                             class={cn(
                               "group transition-colors duration-150 cursor-pointer",
                               isSelected() ? "bg-accent/10" : "hover:bg-app-surface-secondary/55",

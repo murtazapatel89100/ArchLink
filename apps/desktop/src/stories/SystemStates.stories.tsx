@@ -1,3 +1,6 @@
+import type { JSX } from "@solidjs/web";
+import { createSignal, For, Match, Switch } from "solid-js";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import {
   AlertCircle,
   Bell,
@@ -8,9 +11,7 @@ import {
   Link2Off,
   RefreshCw,
   WifiOff,
-} from "lucide-solid";
-import { createSignal, For, type JSX, Match, Switch } from "solid-js";
-import type { Meta, StoryObj } from "storybook-solidjs-vite";
+} from "@/components/icons";
 import {
   ArchLogoTile,
   Button,

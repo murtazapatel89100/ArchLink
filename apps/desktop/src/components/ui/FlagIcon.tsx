@@ -1,5 +1,5 @@
-import { Globe } from "lucide-solid";
 import { Match, Switch } from "solid-js";
+import { Globe } from "@/components/icons";
 import type { CountryStat } from "@/lib/mock-data";
 
 const FLAG_CLASS = "h-3.5 w-5 rounded-[2px] shrink-0 border border-white/10";
