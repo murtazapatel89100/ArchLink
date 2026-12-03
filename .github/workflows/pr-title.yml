@@ -2,8 +2,10 @@ name: pr-title
 
 # PRs are squash-merged, so the PR title becomes the commit message that release-please turns into the
 # changelog. Enforce Conventional Commits here.
+# Plain pull_request (not pull_request_target): the check only reads the PR title, so it never
+# needs a write token or secrets, even for PRs from forks.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions:
