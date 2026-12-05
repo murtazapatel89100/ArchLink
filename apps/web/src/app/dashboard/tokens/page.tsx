@@ -79,13 +79,16 @@ export default function TokensPage() {
     e.preventDefault();
     if (!canGenerate) return;
 
-    const secret = `alk_${randomCode(28)}`;
+    // The public prefix is generated first and the secret is built from it, so nothing derived from the
+    // secret is ever persisted — the secret is only held in memory to show it once.
+    const publicPart = randomCode(6);
+    const secret = `alk_${publicPart}${randomCode(22)}`;
     const now = new Date();
     const days = EXPIRY_DAYS[expiry];
     actions.createToken({
       id: `tok-${Date.now()}`,
       name: name.trim(),
-      prefix: `${secret.slice(0, 10)}…`,
+      prefix: `alk_${publicPart}…`,
       scopes,
       created: formatDate(now),
       expires:
