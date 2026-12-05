@@ -139,3 +139,14 @@ jobs:
         run: pnpm typecheck
       - name: Build
         run: pnpm build
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: pnpm test:e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7

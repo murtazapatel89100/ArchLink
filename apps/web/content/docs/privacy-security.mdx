@@ -1,0 +1,33 @@
+---
+title: Privacy & security
+description: What ArchLink stores, what it doesn't, and how to report a vulnerability.
+---
+
+## What's stored
+
+| Data | Stored? |
+| --- | --- |
+| Your links: destination, code, expiry | Yes |
+| Per click: time, country, device type, referrer host | Yes |
+| Visitors' IP addresses | **No** |
+| Full user-agent strings and full referrer URLs | **No** |
+| Your account (when signed in): name, email, profile picture | Yes |
+| Your Google password or Google tokens | **No** |
+| API tokens | Only a one-way hash — the token itself is shown once |
+
+## Credentials
+
+- **API tokens** are scoped, can expire, can be revoked at any time, and record when they were last used.
+- **Sign in with Google** uses OAuth with PKCE; ArchLink never sees your Google password.
+- The **desktop app and CLI** keep credentials in your operating system's keychain.
+- The **web app** keeps your session in a secure, HTTP-only cookie.
+
+## Abuse
+
+Short links can be misused for phishing. ArchLink reduces that risk with rate limits, blocked domains on the server, and expiring guest links. Anyone can check where a link goes without visiting it with `archlink expand <code>`.
+
+To report a malicious link, email **security@murtazapatel.dev** with the short link.
+
+## Reporting a vulnerability
+
+Please don't open a public issue. Report privately through [GitHub security advisories](https://github.com/murtazapatel89100/ArchLink/security/advisories/new) or email **security@murtazapatel.dev**, with the affected app, version and steps to reproduce.

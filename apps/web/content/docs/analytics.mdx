@@ -1,0 +1,41 @@
+---
+title: Analytics
+description: What every stat on a link's page means and how clicks are counted.
+---
+
+Open any link from your dashboard to see its analytics. Analytics are available for links in a [free account](/docs/account) — not for [guest links](/docs/guest-links).
+
+## Time range
+
+Pick **7d**, **30d**, **90d** or **365d** at the top of the page. All breakdowns below follow that range. **Total clicks** always counts all time.
+
+## The stats
+
+| Stat | What it shows |
+| --- | --- |
+| **Total clicks** | Every redirect since the link was created |
+| **Clicks in range** | Redirects in the selected range, with the change versus the previous period |
+| **Clicks per day** | A chart of daily redirects — hover a day for the exact number |
+| **Top countries** | Where visitors are, by country |
+| **Devices** | Mobile, desktop, tablet, bot and unknown |
+| **Top referrers** | The website a visitor came from, or **direct** when there wasn't one (chat apps, typed URLs, QR codes) |
+
+The **Analytics** page in the sidebar shows the same picture across all your links, plus your top links.
+
+## What counts as a click
+
+- One click is one visit to the short link that results in a redirect.
+- Link previews that only check the link (HTTP `HEAD` requests, used by some chat apps and uptime monitors) are **not** counted.
+- Visits to an expired link are not counted.
+- Bots that identify themselves are counted under **Bot** so you can ignore them.
+
+## Privacy
+
+ArchLink is built to give you useful numbers without collecting personal data about your visitors:
+
+- **No IP addresses are stored.** An IP may be used for a moment to look up the country, then it's discarded.
+- The **country** comes from the hosting network's headers or a local GeoLite2 database; if neither knows, it shows as *unknown*.
+- Only the **referrer's host name** is kept (e.g. `news.ycombinator.com`), never the full page URL.
+- The device is classified from the browser's user agent, which itself isn't stored.
+
+More in [Privacy & security](/docs/privacy-security).

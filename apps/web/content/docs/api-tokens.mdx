@@ -1,0 +1,53 @@
+---
+title: API tokens
+description: Give scripts, CI jobs and the CLI limited access to your links.
+---
+
+An API token is a secret key that lets a program act on your account — without your Google password. Tokens are optional; you only need one for the [CLI](/docs/cli) in scripts, for [the API](/docs/api), or for tools like CI pipelines.
+
+## Scopes
+
+Each token only gets the permissions you choose:
+
+| Scope | Allows |
+| --- | --- |
+| `links:read` | List links and read their details |
+| `links:write` | Create and delete links |
+| `stats:read` | Read link analytics |
+
+Tokens can never create other tokens.
+
+## Creating a token
+
+1. Go to **API tokens** in the sidebar and press **Create token**.
+2. Give it a name you'll recognise later, e.g. `github-actions`.
+3. Pick its scopes and, optionally, an expiry.
+4. Press **Generate token** and **copy it now** — it looks like `alk_…` and is shown only once.
+
+Store the token in a password manager or your CI's secret store. If you lose it, revoke it and create a new one.
+
+## Revoking a token
+
+Press **Revoke** next to a token. Anything using it stops working immediately. The list also shows when each token was last used, which helps you spot ones you no longer need.
+
+## Using a token
+
+With `curl`:
+
+```bash title="Create a link"
+curl -X POST https://l.murtazapatel.dev/api/v1/links \
+  -H "Authorization: Bearer $ARCHLINK_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com/very/long/path"}'
+```
+
+With the CLI:
+
+```bash
+archlink login --token          # paste the token when asked
+ARCHLINK_TOKEN=alk_xxx archlink list   # or pass it for a single command
+```
+
+<Callout type="warn">
+Treat tokens like passwords: never commit them to git or paste them into chats.
+</Callout>

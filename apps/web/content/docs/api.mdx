@@ -1,0 +1,110 @@
+---
+title: API reference
+description: The ArchLink REST API — authentication, endpoints, schemas and errors.
+---
+
+The ArchLink API is what the web app, desktop app and CLI use. You can call it directly with an [API token](/docs/api-tokens).
+
+**Base URL:** `https://l.murtazapatel.dev` for the hosted service, or your `PUBLIC_BASE_URL` when [self-hosting](/docs/self-hosting). Management endpoints live under `/api/v1`; short links redirect from the root (`/{code}`). Interactive docs are served at `/docs` on the API host.
+
+## Authentication
+
+Send a credential in either header:
+
+```http
+Authorization: Bearer alk_…
+X-API-Key: alk_…
+```
+
+API tokens are limited to their [scopes](/docs/api-tokens#scopes). A missing or invalid credential returns `401`; a valid one without the needed scope returns `403`.
+
+## Endpoints
+
+| Method & path | Scope | Description |
+| --- | --- | --- |
+| `POST /api/v1/links` | `links:write` | Create a link → `201` |
+| `GET /api/v1/links?page&size&q&include_expired` | `links:read` | List links (paginated) |
+| `GET /api/v1/links/{code}` | `links:read` | Get one link |
+| `DELETE /api/v1/links/{code}` | `links:write` | Delete a link and its clicks → `204` |
+| `GET /api/v1/links/{code}/stats?days=30` | `stats:read` | Link analytics |
+| `GET /api/v1/auth/me` | any | Who the credential belongs to |
+| `POST /api/v1/tokens` · `GET` · `DELETE /{id}` | Google sign-in | Manage API tokens |
+| `GET /health` | public | Health check |
+| `GET /{code}` | public | `307` redirect; `410` if expired, `404` if unknown |
+| `HEAD /{code}` | public | Same as `GET` but doesn't count a click |
+
+## Schemas
+
+**Create a link** (`POST /api/v1/links`):
+
+```json
+{ "url": "https://example.com/long", "alias": "promo", "expires_at": "2027-01-01T00:00:00Z" }
+```
+
+`alias` and `expires_at` are optional. Alias rules: 3–32 characters `[A-Za-z0-9_-]`, not reserved — see [Dashboard](/docs/dashboard#alias-rules).
+
+**Link** (returned by create, list and get):
+
+```json
+{
+  "code": "aB3xY9k",
+  "short_url": "https://l.murtazapatel.dev/aB3xY9k",
+  "target_url": "https://example.com/some/very/long/path",
+  "is_custom": false,
+  "created_at": "2026-12-02T18:10:00Z",
+  "expires_at": null,
+  "is_expired": false,
+  "click_count": 42
+}
+```
+
+Lists return `{ "items": [...], "total": 137, "page": 1, "size": 20, "pages": 7 }`.
+
+**Stats** (`GET /api/v1/links/{code}/stats`):
+
+```json
+{
+  "code": "aB3xY9k",
+  "total_clicks": 42,
+  "range": { "from": "2026-11-03T00:00:00Z", "to": "2026-12-02T18:10:00Z", "days": 30 },
+  "clicks_per_day": [{ "date": "2026-12-01", "clicks": 10 }],
+  "top_countries": [{ "country": "IN", "clicks": 20 }],
+  "devices": [{ "device": "mobile", "clicks": 25 }],
+  "top_referrers": [{ "referrer": "twitter.com", "clicks": 18 }]
+}
+```
+
+Timestamps are UTC ISO-8601. Countries are ISO-3166 codes or `unknown`; devices are `mobile`, `tablet`, `desktop`, `bot` or `unknown`; referrers are host names or `direct`.
+
+## Errors
+
+Errors share one shape: `{ "detail": "Alias 'docs' is already taken", "code": "alias_taken" }`.
+
+| Status | Common codes | When |
+| --- | --- | --- |
+| 400 | `bad_request` | Malformed request |
+| 401 | `unauthorized` | Missing, invalid, expired or revoked credential |
+| 403 | `forbidden` | Credential lacks the scope |
+| 404 | `link_not_found` | Unknown code |
+| 409 | `alias_taken` | Alias already in use |
+| 410 | `link_expired` | Link has expired |
+| 422 | `validation_error`, `alias_reserved` | Invalid input |
+| 429 | `rate_limited` | Too many requests — check `Retry-After` |
+
+## Rate limits
+
+Creating links is limited per credential (20 per minute by default). Responses include `X-RateLimit-*` headers and `Retry-After` when you hit the limit.
+
+## Examples
+
+```bash title="Create, list and read stats"
+export ARCHLINK_TOKEN=alk_xxx
+API=https://l.murtazapatel.dev/api/v1
+
+curl -X POST $API/links -H "Authorization: Bearer $ARCHLINK_TOKEN" \
+  -H "Content-Type: application/json" -d '{"url":"https://example.com/long","alias":"promo"}'
+
+curl "$API/links?size=50" -H "Authorization: Bearer $ARCHLINK_TOKEN"
+
+curl "$API/links/promo/stats?days=7" -H "Authorization: Bearer $ARCHLINK_TOKEN"
+```

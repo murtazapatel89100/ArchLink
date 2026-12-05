@@ -1,0 +1,88 @@
+---
+title: CLI
+description: Manage your links from the terminal and in scripts with the archlink command.
+---
+
+<Callout type="info" title="In development">
+The CLI is being built in the open. These instructions apply from its first release.
+</Callout>
+
+`archlink` is a single binary for Linux, macOS and Windows.
+
+## Install
+
+```bash
+cargo install archlink-cli          # from crates.io
+yay -S archlink-cli-bin             # Arch Linux (AUR)
+```
+
+Or download a binary from [GitHub Releases](https://github.com/murtazapatel89100/ArchLink/releases).
+
+## Signing in
+
+Signing in is optional — without it, `archlink expand` and `archlink health` still work.
+
+```bash
+archlink login --google                 # opens your browser
+archlink login --google --no-browser    # over SSH: prints a URL, you paste back a code
+archlink login --token                  # paste an API token
+```
+
+Use `--server URL` to point at a self-hosted server (the default is `https://l.murtazapatel.dev`). Credentials are stored in your OS keychain. For CI, skip `login` and set `ARCHLINK_TOKEN` instead — nothing is written to disk.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `archlink shorten URL [--alias A] [--expires 7d] [--copy] [--qr]` | Create a short link |
+| `archlink list [--search Q] [--all]` | List your links |
+| `archlink info CODE` | Details of one link |
+| `archlink stats CODE [--days 30]` | Clicks, countries, devices, referrers |
+| `archlink delete CODE [--yes]` | Delete a link |
+| `archlink open CODE` | Open a short link in your browser |
+| `archlink expand CODE_OR_URL` | Show where a short link points (doesn't count a click) |
+| `archlink whoami` | Who you're signed in as, and with which scopes |
+| `archlink token create --name N [--scopes …]` | Create an API token (Google sign-in required) |
+| `archlink token list` / `token revoke ID` | List or revoke tokens |
+| `archlink profile list \| use \| add \| remove` | Switch between servers |
+| `archlink logout` | Sign out |
+| `archlink completions bash\|zsh\|fish\|powershell` | Shell completions |
+
+Global flags: `--json` (machine-readable output), `--server`, `--token`, `--profile`, `--no-color`, `--quiet`, `--verbose`.
+`--expires` takes a relative time (`2h`, `7d`, `4w`) or a date (`2027-01-01T00:00:00Z`).
+
+## Examples
+
+```bash
+archlink shorten https://example.com/very/long --alias promo --expires 30d --copy
+archlink list --json | jq '.items[].short_url'
+archlink stats promo --days 7
+ARCHLINK_TOKEN=alk_xxx archlink list
+```
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Success |
+| 1 | Network or unexpected error |
+| 2 | Invalid flags |
+| 3 | Not signed in, or not allowed |
+| 4 | Link not found or expired |
+| 5 | Alias already taken |
+| 6 | Invalid input (e.g. bad URL) |
+| 7 | Rate limited |
+
+## Configuration file
+
+Profiles live in `~/.config/archlink/config.toml` on Linux (`~/Library/Application Support/dev.murtazapatel.archlink.cli/` on macOS, `%APPDATA%\archlink\` on Windows):
+
+```toml title="config.toml"
+active_profile = "hosted"
+
+[profiles.hosted]
+server = "https://l.murtazapatel.dev"
+
+[profiles.home]
+server = "https://go.example.com"
+```

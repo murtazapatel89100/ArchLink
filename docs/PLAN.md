@@ -104,10 +104,14 @@ expand, token management, profiles, JSON output, shell completions ([cli.md](cli
 - [ ] Human tables + `--json`; exit codes; completions
 - [ ] `assert_cmd` tests; release workflow (binaries, crates.io, AUR)
 
-### M7 — Web app
-- [ ] Next.js app wired to `packages/ui`; iron-session; `proxy.ts` guard
-- [ ] Login (Google + token), links, create, detail (charts + QR), tokens, admin users
-- [ ] Vitest + Playwright e2e; deploy
+### M7 — Web app (hosted SaaS front end)
+- [x] Landing page with **guest shortener** (no sign-in, links expire after 7 days, no stats)
+- [x] Product docs with Fumadocs (`apps/web/content/docs`)
+- [x] Signed-in dashboard: links, create, detail (charts + QR), analytics, API tokens, settings
+- [x] `proxy.ts` guard; Playwright e2e on desktop + mobile viewports
+- [ ] Replace mocks: real Google sign-in via the API ([ADR-0013](adr/0013-google-sign-in-api-broker.md)), server-side session cookie
+- [ ] **API gap:** a public guest-create endpoint (forced 7-day expiry, IP rate limit, no stats) — not yet in [api.md](api.md); needed before the guest flow can be wired
+- [ ] Deploy to Vercel at `archlink.murtazapatel.dev`
 
 ### M8 — Desktop app
 - [x] Tauri v2 + SolidJS + Vite + Tailwind v4 scaffold; frameless window + window-control capabilities

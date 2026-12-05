@@ -9,6 +9,7 @@ import {
   IconBolt,
   IconBook,
   IconBrandGithub,
+  IconCalendar,
   IconChartBar,
   IconCheck,
   IconChevronDown,
@@ -103,6 +104,7 @@ export const Ban = icon(IconBan);
 export const BarChart3 = icon(IconChartBar);
 export const Bolt = icon(IconBolt);
 export const BookOpen = icon(IconBook);
+export const Calendar = icon(IconCalendar);
 export const Check = icon(IconCheck);
 export const CheckCircle2 = icon(IconCircleCheck);
 export const ChevronDown = icon(IconChevronDown);

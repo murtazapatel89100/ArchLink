@@ -21,6 +21,6 @@ export function baseOptions(): BaseLayoutProps {
       url: "/",
     },
     githubUrl: site.github,
-    links: [{ text: "Dashboard", url: "/dashboard" }],
+    links: [{ text: "Open the app", url: "/dashboard" }],
   };
 }
