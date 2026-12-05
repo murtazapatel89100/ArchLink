@@ -1,0 +1,22 @@
+{
+  "title": "Documentation",
+  "pages": [
+    "---Using ArchLink---",
+    "index",
+    "getting-started",
+    "guest-links",
+    "account",
+    "dashboard",
+    "analytics",
+    "---Apps---",
+    "desktop-app",
+    "cli",
+    "---Developers---",
+    "api-tokens",
+    "api",
+    "self-hosting",
+    "---Reference---",
+    "privacy-security",
+    "faq"
+  ]
+}

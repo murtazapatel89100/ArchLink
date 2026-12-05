@@ -1,0 +1,35 @@
+---
+title: Desktop app
+description: A native ArchLink dashboard for Linux, Windows and macOS, with a quick-shorten shortcut.
+---
+
+<Callout type="info" title="In development">
+The desktop app is being built in the open. These instructions apply from its first release on [GitHub Releases](https://github.com/murtazapatel89100/ArchLink/releases).
+</Callout>
+
+The desktop app has the same dashboard as the web — links, analytics and API tokens — in a fast native window, plus a few things a browser can't do.
+
+## Install
+
+| Platform | Download |
+| --- | --- |
+| **Arch Linux** | `yay -S archlink` (AUR) |
+| **Linux** | `.AppImage`, `.deb` or `.rpm` from GitHub Releases |
+| **Windows** | `.msi` or `.exe` installer from GitHub Releases |
+| **macOS** | `.dmg` from GitHub Releases |
+
+## Signing in
+
+On first launch, enter your server (`https://l.murtazapatel.dev` for the hosted service, or your own) and either **Continue with Google** — it opens your browser and returns to the app — or paste an [API token](/docs/api-tokens). Your credential is stored in your operating system's keychain, never in a plain file.
+
+You can add several servers (for example the hosted service and a self-hosted one) and switch between them from the sidebar.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl Shift L` / `⌘ Shift L` | **Quick shorten:** shortens the URL on your clipboard |
+| `N` | New link |
+| `Ctrl K` / `⌘ K` | Command palette |
+
+A system-tray menu and launch-at-login are planned.

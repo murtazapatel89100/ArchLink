@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ArchLink Web
 
-## Getting Started
+The hosted ArchLink web app (Next.js 16, React 19, Tailwind CSS 4, Fumadocs): landing page with a guest
+shortener, product docs, and the signed-in dashboard.
 
-First, run the development server:
+> **Status:** UI only — **everything is mocked**. "Continue with Google" sets a mock session cookie; links,
+> stats and tokens come from `src/lib/mock-data.ts` and are kept in `localStorage`. Nothing talks to the
+> ArchLink API yet.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Two ways to use it
+
+|                           | Guest (no sign-in)       | Free account (Google)                         |
+| ------------------------- | ------------------------ | --------------------------------------------- |
+| Create links              | Yes — random 7-char code | Unlimited, custom aliases                     |
+| Expiry                    | Always 7 days            | Never, or a date you pick                     |
+| Stats                     | None                     | Clicks per day, countries, devices, referrers |
+| API tokens, desktop & CLI | —                        | Yes                                           |
+
+## Routes
+
+| Route        | What                                                                                   |
+| ------------ | -------------------------------------------------------------------------------------- |
+| `/`          | Landing page + guest shortener + recent guest links (this browser only)                |
+| `/docs/*`    | Product docs (MDX in `content/docs`)                                                   |
+| `/login`     | Mock Google sign-in                                                                    |
+| `/dashboard` | Links · `/new` create · `/links/[code]` stats · `/analytics` · `/tokens` · `/settings` |
+
+`src/proxy.ts` sends signed-out visitors from `/dashboard/*` to `/login?next=…`.
+
+## Scripts
+
+| Command                     | What it does                                                       |
+| --------------------------- | ------------------------------------------------------------------ |
+| `pnpm dev`                  | Dev server on http://localhost:3000                                |
+| `pnpm build` / `pnpm start` | Production build / serve                                           |
+| `pnpm lint`                 | Biome                                                              |
+| `pnpm typecheck`            | `next typegen && tsc --noEmit`                                     |
+| `pnpm test:e2e`             | Playwright against a production build (desktop + mobile viewports) |
+
+## Layout
+
+```
+content/docs/        docs pages (MDX) + meta.json ordering
+src/app/             (marketing) landing · docs · login · dashboard · SEO files
+src/components/      ui/ primitives · charts/ · marketing/ · dashboard/ · icons.tsx (Tabler)
+src/lib/             mock-data · store (persisted) · guest-links · auth (mock) · site config
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Design tokens match the desktop app (`apps/desktop/src/styles/index.css`); dark is the default theme.

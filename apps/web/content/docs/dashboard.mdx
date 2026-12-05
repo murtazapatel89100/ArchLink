@@ -1,0 +1,59 @@
+---
+title: Dashboard
+description: Create, find, copy, share and delete your links.
+---
+
+The dashboard is where you manage your links once you've [signed in](/docs/account).
+
+## Links list
+
+**Links** shows every link in your account, newest first, with its short code, destination, clicks over the last 14 days and status:
+
+| Status | Meaning |
+| --- | --- |
+| **Active** | The link redirects visitors |
+| **Expires in …** | The link has an expiry date coming up soon |
+| **Expired** | The expiry date has passed; visitors see a "link expired" page |
+| **Custom alias** | You chose the short code yourself |
+
+- **Search:** type part of a code or destination URL in the filter box.
+- **Filter:** switch between **All**, **Active** and **Expired**.
+- **Row actions:** copy the short link, show its QR code, open it, or delete it.
+- Click a row to open the link's [analytics](/docs/analytics).
+
+## Creating a link
+
+Press **New link** (or the `N` key) and fill in:
+
+1. **Long URL** — must start with `http://` or `https://`.
+2. **Custom alias** (optional) — leave empty for a random 7-character code.
+3. **Expiry** — **Never**, **1 day**, **7 days**, **30 days**, or a custom date and time.
+
+Then press **Shorten**. You can copy the result right away or download its QR code.
+
+### Alias rules
+
+- 3–32 characters: letters, numbers, `-` and `_`
+- Case-sensitive: `Launch` and `launch` are different links
+- Must not already be taken
+- These words are reserved and can't be used: `api`, `docs`, `redoc`, `openapi.json`, `health`, `favicon.ico`, `robots.txt`, `static`, `assets`, `admin`, `login`, `logout`, `auth`
+
+## QR codes
+
+Every link has a QR code. Open it from the row actions or the link page and download it as **PNG** (for documents and slides) or **SVG** (for print — it scales without blurring).
+
+## Deleting a link
+
+Use the trash icon in the list or **Delete** on the link page. Deleting is permanent: the short link stops working and its analytics are removed. Editing a link's destination isn't available yet — it's planned.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `N` | New link |
+| `⌘ K` / `Ctrl K` | Command palette — jump to any link or action |
+| `Esc` | Close a dialog |
+
+## Light and dark theme
+
+Switch between **Light**, **Dark** and **System** from the theme button in the top bar or in **Settings → Appearance**.
