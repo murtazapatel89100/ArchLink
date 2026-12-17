@@ -22,13 +22,7 @@ import { actions, activeProfile, state } from "@/lib/store";
 import { pushToast } from "@/lib/toast";
 
 export type NavRoute =
-  | "links"
-  | "create"
-  | "link-detail"
-  | "analytics"
-  | "tokens"
-  | "users"
-  | "settings";
+  "links" | "create" | "link-detail" | "analytics" | "tokens" | "users" | "settings";
 
 interface NavItem {
   id: Exclude<NavRoute, "link-detail">;
