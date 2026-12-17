@@ -1,0 +1,24 @@
+{
+  "name": "@archlink/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Typed client for the ArchLink API, generated from its OpenAPI schema",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "gen": "openapi-typescript openapi.json -o src/schema.d.ts",
+    "check": "pnpm gen && git diff --exit-code -- src/schema.d.ts"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^6.0.3"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "//": "typescript stays on 6: openapi-typescript needs the TS compiler JS API, which TypeScript 7 (native) no longer ships."
+}

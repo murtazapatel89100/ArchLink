@@ -4,11 +4,12 @@ A single static binary, written in Rust, for managing an ArchLink server from th
 It shares its HTTP client and types with the desktop app via the `archlink-core` crate
 ([ADR-0011](adr/0011-rust-cli-shared-core.md)).
 
-## Install (planned)
+## Install
 
 ```bash
-cargo install archlink-cli            # from crates.io
-yay -S archlink-cli-bin               # AUR
+cargo install --git https://github.com/murtazapatel89100/ArchLink archlink-cli   # from source
+# Prebuilt binaries (Linux, macOS, Windows) are attached to every GitHub release.
+# crates.io and AUR packages are planned.
 # or download a binary from GitHub Releases (Linux, macOS, Windows)
 ```
 
@@ -25,7 +26,7 @@ yay -S archlink-cli-bin               # AUR
 
 ```bash
 archlink login                      # asks: "Sign in with Google" or "Paste a token / admin key"
-archlink login --token              # hidden prompt for a token or admin key
+archlink login --with-token         # hidden prompt for a token or admin key (or pipe it on stdin)
 archlink login --google             # opens browser; loopback redirect to 127.0.0.1:<random port>
 archlink login --google --no-browser   # headless/SSH: prints a URL, you paste back the one-time code
 ```
@@ -52,7 +53,7 @@ The first one found wins. `--token` and `ARCHLINK_TOKEN` are never written to di
 
 ## Configuration
 
-Path: `$XDG_CONFIG_HOME/archlink/config.toml` (Linux), `~/Library/Application Support/dev.murtazapatel.archlink.cli/config.toml`
+Path: `$XDG_CONFIG_HOME/archlink/config.toml` (Linux), `~/Library/Application Support/dev.murtazapatel.archlink/config.toml`
 (macOS), `%APPDATA%\archlink\config.toml` (Windows).
 
 ```toml
@@ -68,15 +69,20 @@ server = "http://localhost:8000"
 
 ## Commands
 
-Global flags: `--server <url>`, `--token <t>`, `--profile <name>`, `--json`, `--no-color`, `-q/--quiet`, `-v/--verbose`.
+Global flags: `--server <url>`, `--token <t>`, `--profile <name>`, `--json`, `--no-color`, `-q/--quiet`.
+
+Environment: `ARCHLINK_SERVER`, `ARCHLINK_TOKEN`, `ARCHLINK_PROFILE`, `NO_COLOR`, plus
+`ARCHLINK_CONFIG` (config file path) and `ARCHLINK_NO_KEYRING=1` (store the credential in the config
+file instead of the keychain — for CI and headless boxes).
 
 | Command | Description | Needs scope |
 |---|---|---|
-| `archlink login [--token \| --google [--no-browser]] [--server URL] [--profile NAME]` | Sign in, validate via `/auth/me`, store in keychain | — |
+| `archlink login [--with-token [T] \| --google [--no-browser]] [--server URL] [--profile NAME]` | Sign in, validate via `/auth/me`, store in keychain | — |
 | `archlink logout [--profile NAME]` | Revoke (if session) and remove the stored credential | — |
 | `archlink whoami` | Server, profile, credential kind, user, scopes | any |
 | `archlink profile list \| use NAME \| add NAME --server URL \| remove NAME` | Manage profiles | — |
-| `archlink shorten URL [--alias A] [--expires WHEN] [--copy] [--qr]` | Create a short link. `WHEN` = RFC 3339 date/time or relative (`2h`, `7d`, `4w`) | `links:write` |
+| `archlink shorten URL [--alias A] [--expires WHEN] [--copy] [--qr]` | Create a short link. `WHEN` = relative (`30m`, `2h`, `7d`, `4w`), a date (`2027-01-31`) or RFC 3339 | `links:write` |
+| `archlink shorten URL --guest` | Create a guest link without signing in (expires after 7 days, no stats) | — |
 | `archlink list [--page N] [--size N] [--search Q] [--all]` | Paginated table; `--all` walks every page | `links:read` |
 | `archlink info CODE` | Details of one link | `links:read` |
 | `archlink stats CODE [--days N]` | Totals, sparkline per day, top countries/devices/referrers | `stats:read` |
