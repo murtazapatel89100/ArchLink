@@ -28,6 +28,7 @@ Read only in `app/config.py` (pydantic-settings). Unknown vars are ignored.
 | `TOKENS_ENABLED` | `true` | no | Enable optional API tokens (`/api/v1/tokens`) |
 | `GOOGLE_CLIENT_ID` | — | no | Google OAuth client id. Google sign-in is enabled only when this **and** the secret are set |
 | `GOOGLE_CLIENT_SECRET` | — | no | Google OAuth client secret |
+| `AUTH_ALLOW_ANY_EMAIL` | `false` | no | Public sign-up: any verified Google account may sign in (use for a hosted service) |
 | `AUTH_ALLOWED_EMAILS` | — | no | Comma-separated emails allowed to sign in with Google |
 | `AUTH_ALLOWED_DOMAINS` | — | no | Comma-separated email domains allowed (e.g. `example.com`). Empty + empty emails = nobody (fail closed) |
 | `ADMIN_EMAILS` | — | no | Comma-separated emails that get the `admin` role on login |

@@ -72,7 +72,7 @@ expand, token management, profiles, JSON output, shell completions ([cli.md](cli
 - [x] ADRs 0001–0013
 - [ ] Maintainer review; freeze API v1 contract
 
-### M2 — API core
+### M2 — API core ✅ (#30)
 - [ ] `config.py`, `db.py` (SQLite fallback + pragmas), `models.py` (all 5 tables), first migration
 - [ ] `schemas.py`, error model + handlers
 - [ ] `services/shortcode.py` (base62 + retry), `services/links.py` (ownership filtering)
@@ -80,25 +80,25 @@ expand, token management, profiles, JSON output, shell completions ([cli.md](cli
 - [ ] Links CRUD, `/auth/me`, `/auth/features`, `/health`
 - [ ] Tests ≥ 90 % coverage on `app/`
 
-### M3 — Redirects, analytics, tokens
+### M3 — Redirects, analytics, tokens ✅ (#30)
 - [ ] `GET/HEAD /{code}` with 307 / 404 / 410 and `no-store`
 - [ ] Background click logger; `geo.py`, `useragent.py`; stats endpoint with `days`
 - [ ] Optional API tokens: mint / hash / verify / revoke, scopes, `last_used_at`
 - [ ] slowapi limits; CORS; security headers
 - [ ] Deploy to FastAPI Cloud + Postgres; smoke test
 
-### M4 — Google sign-in
+### M4 — Google sign-in ✅ (#33)
 - [ ] `services/google.py`: authorize URL, code exchange, id_token verification, allowlist, roles
 - [ ] `login_requests` flow: start → callback → one-time code → `POST /auth/token` (PKCE) → `als_`
 - [ ] `oob` page for headless; `logout`; admin users endpoints
 - [ ] Tests with mocked Google endpoints and signed test id_tokens
 
-### M5 — Shared packages
+### M5 — Shared packages ✅ (core + TS client; packages/ui superseded by ADR-0014)
 - [ ] OpenAPI export script; `packages/api-client` generation; CI staleness check
 - [ ] `packages/ui` (Tailwind preset, links table, forms, stat cards, charts, QR, login panel)
 - [ ] `crates/archlink-core`: client, types, errors, PKCE + loopback/oob, duration parsing; wiremock tests
 
-### M6 — CLI
+### M6 — CLI ✅
 - [ ] clap command tree per [cli.md](cli.md); profiles + config file; keychain storage
 - [ ] Login: token, Google (loopback + `--no-browser`), none
 - [ ] Human tables + `--json`; exit codes; completions

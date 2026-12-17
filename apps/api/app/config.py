@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     # Google sign-in (optional)
     google_client_id: str | None = None
     google_client_secret: SecretStr | None = None
+    # Public sign-up: any verified Google account may sign in. Off by default (fails closed).
+    auth_allow_any_email: bool = False
     auth_allowed_emails: CsvList = []
     auth_allowed_domains: CsvList = []
     admin_emails: CsvList = []

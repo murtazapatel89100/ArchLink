@@ -68,6 +68,7 @@ ArchLink/
 | [Architecture Decision Records](docs/adr/README.md) | Why things are the way they are |
 | [Glossary](docs/glossary.md) | Shared vocabulary |
 | [Branding](branding/README.md) | Icon, banners, colours, usage rules |
+| [Owner checklist](docs/OWNER-CHECKLIST.md) | Accounts, secrets and settings needed to go live |
 
 ## Quick start (once code lands)
 

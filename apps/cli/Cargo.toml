@@ -1,0 +1,44 @@
+[package]
+name = "archlink-cli"
+description = "Command-line client for ArchLink, the self-hosted URL shortener"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[[bin]]
+name = "archlink"
+path = "src/main.rs"
+
+[dependencies]
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "time"] }
+arboard = "3.7.0"
+archlink-core = { path = "../../crates/archlink-core" }
+clap = { version = "4.6.10", features = ["derive", "env"] }
+clap_complete = "4.6.12"
+comfy-table = "8.0.1"
+dialoguer = "0.12.1"
+keyring = "4.2.0"
+owo-colors = "4.4.2"
+qrcode = { version = "0.15.0", default-features = false }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+url = "2.5.9"
+directories = "6.0.0"
+toml = "1.2.3"
+open = "5.4.5"
+anyhow = "1.0.105"
+chrono = "0.4.46"
+
+[dev-dependencies]
+assert_cmd = "2.2.2"
+predicates = "3.1.4"
+serde_json = "1.0.157"
+tempfile = "3.27.0"
+wiremock = "0.6.5"
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros"] }
+
+[target."cfg(unix)".dependencies]
+libc = "0.2.191"

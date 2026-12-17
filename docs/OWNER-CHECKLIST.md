@@ -1,0 +1,94 @@
+# What I need from you
+
+Everything in ArchLink that can be built and tested without your accounts is done in the repo. These are
+the things only you can provide or decide. Tick them off as you go.
+
+## 0. Right now
+
+- [ ] **Free up disk space.** `/home` is 99 % full (≈4 GB free). Builds have already crashed on it
+      (`ld terminated with signal 7`). Safe things to clear: old `target/` folders in other Rust
+      projects (`cargo clean`), `~/.cache`, Docker (`docker system prune`), unused `node_modules`.
+
+## 1. GitHub repository settings (5 minutes)
+
+- [ ] **Settings → Actions → General → Workflow permissions:** tick **"Allow GitHub Actions to create
+      and approve pull requests"**. Without it, release-please can't open release PRs, so there's no
+      automatic changelog or releases. (My tools aren't allowed to change repo settings.)
+- [ ] **Settings → General → Pull Requests:** allow **squash merging** only, default message
+      **"Pull request title"**. The `pr-title` check then feeds the changelog directly.
+- [ ] Optional: **branch protection** on `main` requiring the `ci` checks to pass.
+
+## 2. Google sign-in (one OAuth client for everything)
+
+Google Cloud Console → *APIs & Services*:
+
+- [ ] **OAuth consent screen:** app name *ArchLink*, support email, scopes `openid email profile`.
+      Publish it (or keep *Testing* and add test users).
+- [ ] **Credentials → Create OAuth client ID → Web application.**
+      Authorized redirect URI: `https://l.murtazapatel.dev/api/v1/auth/google/callback`
+      (plus `http://localhost:8000/api/v1/auth/google/callback` for local testing).
+- [ ] Give me / set on the API: **`GOOGLE_CLIENT_ID`** and **`GOOGLE_CLIENT_SECRET`**.
+
+Web, desktop and CLI all sign in through the API, so this is the only client needed (ADR-0013).
+
+## 3. Decisions
+
+- [ ] **Who can sign in on the hosted service?** For a public SaaS set `AUTH_ALLOW_ANY_EMAIL=true`
+      (any verified Google account). For private use list `AUTH_ALLOWED_EMAILS` / `AUTH_ALLOWED_DOMAINS`
+      instead. Default is closed: nobody.
+- [ ] **Admins:** which emails get `ADMIN_EMAILS` (sees every link and user).
+- [ ] **Guest links on the hosted service:** keep them (default) or set `GUEST_LINKS_ENABLED=false`.
+
+## 4. Hosting the API (FastAPI Cloud)
+
+- [ ] A **Postgres database** (e.g. Neon or Supabase) → its connection string as
+      `DATABASE_URL=postgresql+psycopg://…?sslmode=require`.
+- [ ] Log in once: `cd apps/api && uv run fastapi login`, then `uv run fastapi deploy`.
+- [ ] Set these env vars in the FastAPI Cloud dashboard:
+
+  | Variable | Value |
+  |---|---|
+  | `ARCHLINK_API_KEY` | generate: `python -c "import secrets; print(secrets.token_urlsafe(40))"` — keep it secret |
+  | `DATABASE_URL` | from the step above |
+  | `PUBLIC_BASE_URL` | `https://l.murtazapatel.dev` |
+  | `ENVIRONMENT` | `production` |
+  | `RUN_MIGRATIONS_ON_STARTUP` | `true` |
+  | `CORS_ORIGINS` | `https://archlink.murtazapatel.dev` |
+  | `ROOT_REDIRECT_URL` | `https://archlink.murtazapatel.dev` |
+  | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | from section 2 |
+  | `AUTH_ALLOW_ANY_EMAIL` or `AUTH_ALLOWED_*`, `ADMIN_EMAILS` | from section 3 |
+  | `AUTH_REDIRECT_URIS` | `https://archlink.murtazapatel.dev/auth/callback` |
+
+- [ ] Check which header FastAPI Cloud sends with the visitor's country (for country stats) and set
+      `GEO_COUNTRY_HEADERS`, or provide a MaxMind GeoLite2 file via `GEOIP_DB_PATH`.
+
+## 5. Hosting the web app (Vercel)
+
+- [ ] Import the repo on Vercel with **Root Directory = `apps/web`**.
+- [ ] Env vars: `ARCHLINK_API_URL=https://l.murtazapatel.dev`, `APP_URL=https://archlink.murtazapatel.dev`,
+      `SESSION_SECRET` (generate: `openssl rand -base64 48`).
+
+## 6. DNS for murtazapatel.dev
+
+- [ ] `l.murtazapatel.dev` → the FastAPI Cloud app (short links + API).
+- [ ] `archlink.murtazapatel.dev` → Vercel (web app + docs).
+
+## 7. Email
+
+- [ ] Create **`security@murtazapatel.dev`** and **`conduct@murtazapatel.dev`** (aliases or forwards).
+      They're published in `SECURITY.md` and `CODE_OF_CONDUCT.md`.
+
+## 8. Release secrets (GitHub → Settings → Secrets and variables → Actions)
+
+- [ ] **`AUR_PUBLISHABLE_KEY`** — SSH key registered on your AUR account, to publish the `archlink`
+      desktop package. First check that the name `archlink` is free on the AUR.
+- [ ] Optional, for desktop auto-updates: run `pnpm --filter desktop tauri signer generate`, add
+      **`TAURI_SIGNING_PRIVATE_KEY`** and **`TAURI_SIGNING_PRIVATE_KEY_PASSWORD`**, and commit the
+      public key into `apps/desktop/src-tauri/tauri.conf.json`.
+- [ ] Optional: Apple notarization / Windows code-signing certificates (unsigned builds work, but
+      macOS and Windows show warnings).
+- [ ] Later: a **crates.io** token if you want `cargo install archlink-cli` from crates.io.
+
+## 9. Branding (one-off)
+
+- [ ] Upload `branding/social/github-social.png` under GitHub → Settings → General → Social preview.

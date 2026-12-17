@@ -32,6 +32,8 @@ def redirect_allowed(uri: str, settings: Settings) -> bool:
 
 
 def email_allowed(email: str, settings: Settings, *, dev: bool) -> bool:
+    if settings.auth_allow_any_email:
+        return True
     emails = {e.lower() for e in settings.auth_allowed_emails}
     domains = {d.lower().lstrip("@") for d in settings.auth_allowed_domains}
     if not emails and not domains:

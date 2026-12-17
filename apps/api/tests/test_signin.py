@@ -269,6 +269,18 @@ def test_google_flow(google: Callable[..., TestClient]) -> None:
     assert body["user"]["avatar_url"] == "https://example.com/p.png"
 
 
+def test_public_signup_allows_any_verified_email(google: Callable[..., TestClient]) -> None:
+    c = google({"email": "stranger@elsewhere.example"})
+    c.app.state.settings.auth_allow_any_email = True  # type: ignore[attr-defined]
+    _, r = google_flow(c)
+    assert "code=" in r.headers["location"]
+    # Unverified addresses are still refused.
+    c = google({"email": "stranger@elsewhere.example", "email_verified": False})
+    c.app.state.settings.auth_allow_any_email = True  # type: ignore[attr-defined]
+    _, r = google_flow(c)
+    assert parse_qs(urlsplit(r.headers["location"]).query)["error"] == ["email_not_allowed"]
+
+
 def test_google_rejects_unverified_and_disallowed(google: Callable[..., TestClient]) -> None:
     for claims, error in [
         ({"email_verified": False}, "email_not_allowed"),

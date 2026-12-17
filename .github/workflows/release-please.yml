@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       release_created: ${{ steps.release.outputs.releases_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
       - uses: googleapis/release-please-action@v5
         id: release
@@ -134,3 +135,45 @@ jobs:
           echo "|----------|--------|------|" >> $GITHUB_STEP_SUMMARY
           echo "| 🐙 GitHub | Releases | [View release](https://github.com/${{ github.repository }}/releases) |" >> $GITHUB_STEP_SUMMARY
           echo "| 🐧 Arch Linux | AUR | [archlink](https://aur.archlinux.org/packages/archlink) |" >> $GITHUB_STEP_SUMMARY
+
+  cli:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, archive: tar.gz }
+          - { os: macos-latest, target: aarch64-apple-darwin, archive: tar.gz }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, archive: zip }
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config libxcb1-dev
+      - name: Build archlink
+        run: cargo build --release --locked -p archlink-cli --target ${{ matrix.target }}
+      - name: Package
+        shell: bash
+        run: |
+          name="archlink-${{ needs.release-please.outputs.tag_name }}-${{ matrix.target }}"
+          mkdir "$name"
+          bin="target/${{ matrix.target }}/release/archlink"
+          [ -f "$bin.exe" ] && bin="$bin.exe"
+          cp "$bin" README.md LICENSE "$name/"
+          if [ "${{ matrix.archive }}" = zip ]; then 7z a "$name.zip" "$name" >/dev/null; file="$name.zip"
+          else tar czf "$name.tar.gz" "$name"; file="$name.tar.gz"; fi
+          shasum -a 256 "$file" > "$file.sha256"
+          echo "ASSET=$file" >> "$GITHUB_ENV"
+      - name: Upload to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ needs.release-please.outputs.tag_name }}" "$ASSET" "$ASSET.sha256" --clobber
