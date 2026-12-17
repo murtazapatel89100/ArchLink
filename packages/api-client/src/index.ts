@@ -7,6 +7,7 @@ export type Schemas = components["schemas"];
 export type LinkOut = Schemas["LinkOut"];
 export type LinkPage = Schemas["LinkPage"];
 export type LinkStats = Schemas["LinkStats"];
+export type StatsOverview = Schemas["StatsOverview"];
 export type GuestLinkOut = Schemas["GuestLinkOut"];
 export type TokenOut = Schemas["TokenOut"];
 export type TokenCreated = Schemas["TokenCreated"];

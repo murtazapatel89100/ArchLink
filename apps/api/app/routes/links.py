@@ -44,6 +44,9 @@ def list_links(
     q: Annotated[str | None, Query(max_length=200)] = None,
     include_expired: bool = True,
     owner: Annotated[str | None, Query(description="Admins only: 'me' or a user id")] = None,
+    include_sparkline: Annotated[
+        bool, Query(description="Add 14-day click counts per link")
+    ] = False,
 ) -> LinkPage:
     return svc.list_links(
         session,
@@ -54,6 +57,7 @@ def list_links(
         q=q,
         include_expired=include_expired,
         owner=owner,
+        include_sparkline=include_sparkline,
     )
 
 

@@ -410,6 +410,21 @@
             "title": "Short Url",
             "type": "string"
           },
+          "sparkline": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Clicks per day for the last 14 days (only with include_sparkline)",
+            "title": "Sparkline"
+          },
           "target_url": {
             "title": "Target Url",
             "type": "string"
@@ -564,6 +579,50 @@
           "percentage"
         ],
         "title": "ReferrerClicks",
+        "type": "object"
+      },
+      "StatsOverview": {
+        "description": "Totals across every link the caller can see.",
+        "properties": {
+          "clicks_in_range": {
+            "title": "Clicks In Range",
+            "type": "integer"
+          },
+          "clicks_per_day": {
+            "items": {
+              "$ref": "#/components/schemas/DayClicks"
+            },
+            "title": "Clicks Per Day",
+            "type": "array"
+          },
+          "links": {
+            "title": "Links",
+            "type": "integer"
+          },
+          "range": {
+            "$ref": "#/components/schemas/StatsRange"
+          },
+          "top_links": {
+            "items": {
+              "$ref": "#/components/schemas/TopLink"
+            },
+            "title": "Top Links",
+            "type": "array"
+          },
+          "total_clicks": {
+            "title": "Total Clicks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "links",
+          "total_clicks",
+          "clicks_in_range",
+          "range",
+          "clicks_per_day",
+          "top_links"
+        ],
+        "title": "StatsOverview",
         "type": "object"
       },
       "StatsRange": {
@@ -794,6 +853,34 @@
         "title": "TokenOut",
         "type": "object"
       },
+      "TopLink": {
+        "properties": {
+          "clicks": {
+            "title": "Clicks",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "short_url": {
+            "title": "Short Url",
+            "type": "string"
+          },
+          "target_url": {
+            "title": "Target Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "short_url",
+          "target_url",
+          "clicks"
+        ],
+        "title": "TopLink",
+        "type": "object"
+      },
       "UserOut": {
         "properties": {
           "avatar_url": {
@@ -925,6 +1012,31 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/auth/account": {
+      "delete": {
+        "description": "Delete the signed-in user's account, links (and their clicks) and tokens.",
+        "operationId": "delete_account_api_v1_auth_account_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "summary": "Delete Account",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/v1/auth/features": {
       "get": {
         "operationId": "features_api_v1_auth_features_get",
@@ -1233,6 +1345,18 @@
               "description": "Admins only: 'me' or a user id",
               "title": "Owner"
             }
+          },
+          {
+            "description": "Add 14-day click counts per link",
+            "in": "query",
+            "name": "include_sparkline",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Add 14-day click counts per link",
+              "title": "Include Sparkline",
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -1527,6 +1651,51 @@
           }
         },
         "summary": "Get Stats",
+        "tags": [
+          "stats"
+        ]
+      }
+    },
+    "/api/v1/stats/overview": {
+      "get": {
+        "operationId": "stats_overview_api_v1_stats_overview_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stats Overview",
         "tags": [
           "stats"
         ]

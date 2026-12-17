@@ -94,6 +94,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         guest.router,
         links.router,
         stats.router,
+        stats.overview_router,
     ):
         app.include_router(router)
     app.include_router(redirect.router)

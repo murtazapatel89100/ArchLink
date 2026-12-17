@@ -23,6 +23,8 @@ pub struct ListParams {
     pub include_expired: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub owner: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_sparkline: Option<bool>,
 }
 
 #[derive(Debug, Clone)]
@@ -221,6 +223,19 @@ impl Client {
             .request(Method::GET, &format!("api/v1/links/{}/stats", seg(code)))?
             .query(&[("days", days)]);
         self.json(req).await
+    }
+
+    pub async fn overview(&self, days: u32) -> Result<StatsOverview> {
+        let req = self
+            .request(Method::GET, "api/v1/stats/overview")?
+            .query(&[("days", days)]);
+        self.json(req).await
+    }
+
+    /// Delete the signed-in user's account, links and tokens (session tokens only).
+    pub async fn delete_account(&self) -> Result<()> {
+        self.empty(self.request(Method::DELETE, "api/v1/auth/account")?)
+            .await
     }
 
     pub async fn list_tokens(&self) -> Result<Vec<Token>> {

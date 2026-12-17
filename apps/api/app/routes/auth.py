@@ -5,11 +5,13 @@ from typing import Annotated, Literal
 
 from fastapi import Form, Query, Request, Response
 from fastapi.responses import RedirectResponse
+from sqlmodel import col, select
+from sqlmodel import delete as sql_delete
 
 from app.db import SessionDep, utcnow
 from app.deps import PrincipalDep, SettingsDep, client_ip, rate_limit
 from app.errors import AppError
-from app.models import ApiToken
+from app.models import ApiToken, Link, LoginRequest, User
 from app.routes.auth_info import router
 from app.schemas import AuthTokenRequest, AuthTokenResponse, ErrorResponse
 from app.services import signin
@@ -153,4 +155,21 @@ def logout(session: SessionDep, principal: PrincipalDep) -> Response:
         token.revoked_at = utcnow()
         session.add(token)
         session.commit()
+    return Response(status_code=204)
+
+
+@router.delete("/account", status_code=204, responses={400: {"model": ErrorResponse}})
+def delete_account(session: SessionDep, principal: PrincipalDep) -> Response:
+    """Delete the signed-in user's account, links (and their clicks) and tokens."""
+    if principal.kind != "session" or principal.user is None:
+        raise AppError(400, "bad_request", "Sign in with your account to delete it")
+    user_id = principal.user.id
+    for link in session.exec(select(Link).where(Link.owner_id == user_id)).all():
+        session.delete(link)
+    session.exec(sql_delete(ApiToken).where(col(ApiToken.owner_id) == user_id))
+    session.exec(sql_delete(LoginRequest).where(col(LoginRequest.user_id) == user_id))
+    user = session.get(User, user_id)
+    if user is not None:
+        session.delete(user)
+    session.commit()
     return Response(status_code=204)
