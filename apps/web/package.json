@@ -9,7 +9,6 @@
     "lint": "biome check",
     "format": "biome format --write",
     "typecheck": "next typegen && tsc --noEmit",
-    "postinstall": "fumadocs-mdx",
     "test:e2e": "playwright test"
   },
   "dependencies": {
