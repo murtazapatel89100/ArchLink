@@ -24,6 +24,13 @@ updates:
     groups:
       next: { patterns: ["next", "react", "react-dom", "@types/react", "@types/react-dom"] }
       tooling: { patterns: ["@biomejs/*", "typescript", "tailwindcss", "@tailwindcss/*"] }
+  - package-ecosystem: uv
+    directory: /apps/api
+    schedule: { interval: weekly }
+    commit-message: { prefix: "chore(deps)" }
+    groups:
+      fastapi: { patterns: ["fastapi*", "starlette", "pydantic*", "sqlmodel", "sqlalchemy", "alembic"] }
+      dev: { patterns: ["pytest*", "ruff", "mypy", "httpx"] }
   - package-ecosystem: cargo
     directory: /apps/desktop/src-tauri
     schedule: { interval: weekly }

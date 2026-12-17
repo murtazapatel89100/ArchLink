@@ -106,7 +106,7 @@ Validation errors (422) add field-level details:
 | 400 | `bad_request`, `invalid_redirect_uri`, `invalid_grant` | Malformed request; bad OAuth redirect / code / verifier |
 | 401 | `unauthorized` | No / bad / expired / revoked credential |
 | 403 | `forbidden`, `email_not_allowed` | Not permitted; Google account not on allowlist |
-| 404 | `link_not_found`, `token_not_found`, `user_not_found`, `google_auth_disabled`, `tokens_disabled`, `not_found` | |
+| 404 | `link_not_found`, `token_not_found`, `user_not_found`, `google_auth_disabled`, `tokens_disabled`, `guest_links_disabled`, `not_found` | |
 | 409 | `alias_taken` | Custom alias already used |
 | 410 | `link_expired` | Link exists but `expires_at` has passed |
 | 422 | `validation_error`, `alias_reserved`, `domain_blocked` | Bad input |
@@ -126,7 +126,7 @@ Validation errors (422) add field-level details:
 | `expires_at` | datetime | no | must be in the future |
 
 Reserved aliases: `api`, `docs`, `redoc`, `openapi.json`, `health`, `favicon.ico`, `robots.txt`,
-`static`, `assets`, `admin`, `login`, `logout`, `auth`.
+`static`, `assets`, `admin`, `login`, `logout`, `auth`, `guest`, `dashboard`.
 
 ### `LinkOut`
 
@@ -140,6 +140,7 @@ Reserved aliases: `api`, `docs`, `redoc`, `openapi.json`, `health`, `favicon.ico
   "expires_at": null,
   "is_expired": false,
   "click_count": 42,
+  "is_guest": false,
   "owner": { "id": "uuid", "email": "me@example.com" }
 }
 ```
@@ -158,15 +159,17 @@ Reserved aliases: `api`, `docs`, `redoc`, `openapi.json`, `health`, `favicon.ico
 {
   "code": "aB3xY9k",
   "total_clicks": 42,
+  "clicks_in_range": 42,
   "range": { "from": "2026-11-03T00:00:00Z", "to": "2026-12-02T18:10:00Z", "days": 30 },
   "clicks_per_day": [{ "date": "2026-12-01", "clicks": 10 }, { "date": "2026-12-02", "clicks": 32 }],
-  "top_countries":  [{ "country": "IN", "clicks": 20 }, { "country": "unknown", "clicks": 7 }],
-  "devices":        [{ "device": "mobile", "clicks": 25 }, { "device": "desktop", "clicks": 15 }],
-  "top_referrers":  [{ "referrer": "twitter.com", "clicks": 18 }, { "referrer": "direct", "clicks": 24 }]
+  "top_countries":  [{ "country": "IN", "clicks": 20, "percentage": 47.6 }, { "country": "unknown", "clicks": 7, "percentage": 16.7 }],
+  "devices":        [{ "device": "mobile", "clicks": 25, "percentage": 59.5 }, { "device": "desktop", "clicks": 15, "percentage": 35.7 }],
+  "top_referrers":  [{ "referrer": "twitter.com", "clicks": 18, "percentage": 42.9 }, { "referrer": "direct", "clicks": 24, "percentage": 57.1 }]
 }
 ```
 
-- `total_clicks` is all-time; the four breakdowns cover `range`.
+- `total_clicks` is all-time; `clicks_in_range` and the four breakdowns cover `range`.
+- `percentage` is relative to `clicks_in_range`.
 - `clicks_per_day` includes zero-filled days within the range.
 - `country` is ISO-3166 alpha-2 or `unknown`. `device` ∈ `mobile | tablet | desktop | bot | unknown`.
 - `referrer` is the referring host (no path/query) or `direct`.
@@ -212,6 +215,21 @@ Reserved aliases: `api`, `docs`, `redoc`, `openapi.json`, `health`, `favicon.ico
 
 ## Endpoints
 
+### Guest links (public, no sign-in)
+
+| Method & path | Auth | Success | Errors |
+|---|---|---|---|
+| `POST /api/v1/links/guest` | none — rate-limited per IP (`RATE_LIMIT_GUEST`) | `201` `GuestLinkOut` | 404 `guest_links_disabled`, 422, 429 |
+
+Body: `{"url": "https://…"}` (aliases and expiry are ignored). The link always gets a random code and
+`expires_at = now + GUEST_LINK_TTL_DAYS` (default 7). Guest links have no owner, so their stats are never
+exposed to anyone but admins ([ADR-0017](adr/0017-guest-links.md)).
+
+```json
+{ "code": "Xr4pQ2a", "short_url": "https://go.example.com/Xr4pQ2a", "target_url": "https://…",
+  "created_at": "2026-12-17T10:00:00Z", "expires_at": "2026-12-24T10:00:00Z" }
+```
+
 ### Links
 
 | Method & path | Scope | Success | Errors |
@@ -237,7 +255,7 @@ curl -X POST http://localhost:8000/api/v1/links \
 | Method & path | Auth | Description |
 |---|---|---|
 | `GET /api/v1/auth/me` | any credential | `200` `AuthInfo` — used by every client to validate a login |
-| `GET /api/v1/auth/features` | public | `200` `{"tokens": bool, "google": bool}` — lets clients show the right login buttons |
+| `GET /api/v1/auth/features` | public | `200` `{"tokens": bool, "google": bool, "guest_links": bool, "dev_login": bool}` — lets clients show the right options |
 | `GET /api/v1/auth/google/start` | public (browser) | Query: `redirect_uri`, `code_challenge`, `code_challenge_method=S256`, `state`. `302` to Google |
 | `GET /api/v1/auth/google/callback` | public (browser, from Google) | `302` to client `redirect_uri?code&state`, or an HTML page showing the code for `oob` |
 | `POST /api/v1/auth/token` | public | `AuthTokenRequest` → `200` `AuthTokenResponse` · `400 invalid_grant` |

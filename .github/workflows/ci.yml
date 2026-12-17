@@ -24,6 +24,7 @@ jobs:
       desktop: ${{ steps.filter.outputs.desktop }}
       rust: ${{ steps.filter.outputs.rust }}
       web: ${{ steps.filter.outputs.web }}
+      api: ${{ steps.filter.outputs.api }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
@@ -41,6 +42,9 @@ jobs:
               - '.github/workflows/ci.yml'
             web:
               - 'apps/web/**'
+              - '.github/workflows/ci.yml'
+            api:
+              - 'apps/api/**'
               - '.github/workflows/ci.yml'
 
   desktop:
@@ -150,3 +154,47 @@ jobs:
           name: web-playwright-report
           path: apps/web/playwright-report
           retention-days: 7
+
+  api:
+    name: api · lint, types, tests
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: archlink_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+      - name: Install
+        run: uv sync --locked
+      - name: Ruff
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Mypy
+        run: uv run mypy app
+      - name: Tests (SQLite)
+        run: uv run pytest
+      - name: Tests (Postgres)
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://postgres:test@localhost:5432/archlink_test
+        run: uv run pytest
+      - name: Migrations match the models
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:test@localhost:5432/archlink_test
+        run: |
+          uv run python -c "from sqlalchemy import text; from app.db import make_engine; e=make_engine('$DATABASE_URL'); c=e.connect(); c.execute(text('DROP SCHEMA public CASCADE; CREATE SCHEMA public')); c.commit()"
+          uv run alembic upgrade head
+          uv run alembic check

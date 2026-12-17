@@ -110,7 +110,7 @@ expand, token management, profiles, JSON output, shell completions ([cli.md](cli
 - [x] Signed-in dashboard: links, create, detail (charts + QR), analytics, API tokens, settings
 - [x] `proxy.ts` guard; Playwright e2e on desktop + mobile viewports
 - [ ] Replace mocks: real Google sign-in via the API ([ADR-0013](adr/0013-google-sign-in-api-broker.md)), server-side session cookie
-- [ ] **API gap:** a public guest-create endpoint (forced 7-day expiry, IP rate limit, no stats) — not yet in [api.md](api.md); needed before the guest flow can be wired
+- [x] API: public guest-create endpoint ([ADR-0017](adr/0017-guest-links.md))
 - [ ] Deploy to Vercel at `archlink.murtazapatel.dev`
 
 ### M8 — Desktop app
