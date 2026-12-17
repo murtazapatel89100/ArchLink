@@ -1,7 +1,9 @@
 from fastapi import APIRouter
 
+from app.db import SessionDep
 from app.deps import PrincipalDep, SettingsDep
-from app.schemas import AuthInfo, Features, UserOut
+from app.schemas import AuthInfo, Features
+from app.services.users import user_out
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
@@ -21,22 +23,11 @@ def features(settings: SettingsDep) -> Features:
 
 
 @router.get("/me", response_model=AuthInfo)
-def me(principal: PrincipalDep, settings: SettingsDep) -> AuthInfo:
+def me(principal: PrincipalDep, settings: SettingsDep, session: SessionDep) -> AuthInfo:
     user = principal.user
     return AuthInfo(
         kind=principal.kind,
-        user=UserOut(
-            id=user.id,
-            email=user.email,
-            name=user.name,
-            avatar_url=user.avatar_url,
-            role=user.role,
-            created_at=user.created_at,
-            last_login_at=user.last_login_at,
-            disabled=user.disabled_at is not None,
-        )
-        if user
-        else None,
+        user=user_out(session, user) if user else None,
         scopes=sorted(principal.scopes),
         is_admin=principal.is_admin,
         expires_at=principal.expires_at,

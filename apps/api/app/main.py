@@ -4,15 +4,18 @@ import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from jwt import PyJWKClient
 from limits.storage import storage_from_string
 from limits.strategies import MovingWindowRateLimiter
 
 from app.config import Settings, get_settings
 from app.db import make_engine
 from app.errors import install_error_handlers
-from app.routes import auth_info, guest, health, links, redirect, stats, tokens
+from app.routes import auth, guest, health, links, redirect, stats, tokens, users
+from app.services.identity import GOOGLE_JWKS
 
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -41,6 +44,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if settings.run_migrations_on_startup:
             run_migrations(settings.database_url)
         yield
+        app.state.http.close()
+        app.state.http.close()
         app.state.engine.dispose()
 
     docs = settings.docs_enabled
@@ -58,6 +63,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.limiter = MovingWindowRateLimiter(
         storage_from_string(settings.rate_limit_storage_uri)
     )
+    app.state.http = httpx.Client(timeout=10)
+    app.state.google_keys = PyJWKClient(GOOGLE_JWKS, cache_keys=True)
 
     app.add_middleware(
         CORSMiddleware,
@@ -81,8 +88,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Order matters: the catch-all redirect must come last so it never shadows API routes.
     for router in (
         health.router,
-        auth_info.router,
+        auth.router,
         tokens.router,
+        users.router,
         guest.router,
         links.router,
         stats.router,

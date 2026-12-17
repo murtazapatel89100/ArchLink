@@ -256,12 +256,18 @@ curl -X POST http://localhost:8000/api/v1/links \
 |---|---|---|
 | `GET /api/v1/auth/me` | any credential | `200` `AuthInfo` — used by every client to validate a login |
 | `GET /api/v1/auth/features` | public | `200` `{"tokens": bool, "google": bool, "guest_links": bool, "dev_login": bool}` — lets clients show the right options |
-| `GET /api/v1/auth/google/start` | public (browser) | Query: `redirect_uri`, `code_challenge`, `code_challenge_method=S256`, `state`. `302` to Google |
+| `GET /api/v1/auth/google/start` | public (browser) | Query: `redirect_uri`, `code_challenge`, `code_challenge_method=S256`, `state`, optional `provider=google\|dev`. `302` to Google (or to the dev sign-in page) |
 | `GET /api/v1/auth/google/callback` | public (browser, from Google) | `302` to client `redirect_uri?code&state`, or an HTML page showing the code for `oob` |
 | `POST /api/v1/auth/token` | public | `AuthTokenRequest` → `200` `AuthTokenResponse` · `400 invalid_grant` |
 | `POST /api/v1/auth/logout` | session token | Revokes the current session · `204` |
 
 One-time codes live 60 s and are single-use; pending login requests expire after 10 min.
+
+**Development sign-in.** With `AUTH_DEV_LOGIN=true` and `ENVIRONMENT=development` (or `test`), `start`
+can send the browser to `GET /api/v1/auth/dev` instead of Google: a local page where you type any email.
+Submitting it (`POST /api/v1/auth/dev`) completes the same flow — one-time code, PKCE exchange, `als_`
+token — so web, desktop and CLI sign-in can be developed and tested without a Google client. It is
+refused in production. The allowlist still applies when it's set; an empty allowlist admits anyone.
 
 ### Tokens (optional — `TOKENS_ENABLED`)
 
@@ -278,7 +284,7 @@ Session tokens are not listed here; a user's active sessions are managed under `
 
 | Method & path | Description |
 |---|---|
-| `GET /api/v1/users` | `200` `UserOut[]` |
+| `GET /api/v1/users` | `200` `UserOut[]` (with `links_count`) |
 | `POST /api/v1/users/{id}/disable` | Disable a user and revoke all their tokens · `204` |
 | `POST /api/v1/users/{id}/enable` | `204` |
 

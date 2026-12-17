@@ -145,6 +145,7 @@ class UserOut(BaseModel):
     created_at: datetime
     last_login_at: datetime | None
     disabled: bool
+    links_count: int | None = None
 
 
 class Features(BaseModel):
