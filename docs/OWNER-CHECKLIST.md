@@ -5,9 +5,11 @@ the things only you can provide or decide. Tick them off as you go.
 
 ## 0. Right now
 
-- [ ] **Free up disk space.** `/home` is 99 % full (≈4 GB free). Builds have already crashed on it
-      (`ld terminated with signal 7`). Safe things to clear: old `target/` folders in other Rust
-      projects (`cargo clean`), `~/.cache`, Docker (`docker system prune`), unused `node_modules`.
+- [ ] **Keep some disk space free.** ArchLink's own build output and stale package caches were
+      cleared (`/home` now has ≈15 GB free), but a full Tauri build needs ≈10 GB. More can be
+      reclaimed from the pnpm store (≈21 GB, shared with other projects; `pnpm store prune` after
+      deleting their `node_modules`), `~/.cache` (browsers, yay), unused Rust toolchains, and
+      Docker containers/volumes of other projects (`docker system df`).
 
 ## 1. GitHub repository settings (5 minutes)
 
