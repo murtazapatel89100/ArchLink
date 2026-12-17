@@ -1,63 +1,71 @@
 "use client";
 
-import { createPersistedStore, usePersistedStore } from "./persisted-store";
-import { site } from "./site";
+import { useSyncExternalStore } from "react";
+import type { GuestLinkView } from "./view";
 
-// Links created without signing in. They live only in this browser's storage (mocked — the API will
-// own them later), expire after `site.guestLinkTtlDays`, and have no stats.
+// Guest links created from the landing page. The API owns them; this browser only remembers which
+// ones it created (localStorage) so the "recent links" list survives a reload.
 
-export interface GuestLink {
-  code: string;
-  targetUrl: string;
-  createdAt: string; // ISO
-  expiresAt: string; // ISO
-}
+export type GuestLink = GuestLinkView;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const KEY = "archlink:guest-links:v2";
 const MAX_KEPT = 20;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const EMPTY: GuestLink[] = [];
 
-const store = createPersistedStore<GuestLink[]>("archlink:guest-links", []);
+let state: GuestLink[] | null = null;
+const listeners = new Set<() => void>();
 
-const BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-
-export function randomCode(length = 7) {
-  const bytes = new Uint8Array(length);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => BASE62[b % 62]).join("");
+function read(): GuestLink[] {
+  if (state) return state;
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    state = raw ? (JSON.parse(raw) as GuestLink[]) : [];
+  } catch {
+    state = [];
+  }
+  return state;
 }
 
-/** Guest links that haven't expired yet, newest first. */
-export function useGuestLinks(now = Date.now()) {
-  return usePersistedStore(store).filter(
-    (l) => new Date(l.expiresAt).getTime() > now,
-  );
+function write(next: GuestLink[]) {
+  state = next;
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    // Private mode / quota: keep it in memory for this visit.
+  }
+  for (const l of listeners) l();
 }
 
-export function createGuestLink(targetUrl: string): GuestLink {
-  const createdAt = new Date();
-  const link: GuestLink = {
-    code: randomCode(),
-    targetUrl,
-    createdAt: createdAt.toISOString(),
-    expiresAt: new Date(
-      createdAt.getTime() + site.guestLinkTtlDays * DAY_MS,
-    ).toISOString(),
-  };
-  store.set((prev) =>
-    [
-      link,
-      ...prev.filter((l) => new Date(l.expiresAt).getTime() > Date.now()),
-    ].slice(0, MAX_KEPT),
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+const alive = (l: GuestLink, now = Date.now()) =>
+  new Date(l.expiresAt).getTime() > now;
+
+/** Guest links from this browser that haven't expired yet, newest first. */
+export function useGuestLinks() {
+  const links = useSyncExternalStore(subscribe, read, () => EMPTY);
+  return links.filter((l) => alive(l));
+}
+
+export function rememberGuestLink(link: GuestLink) {
+  write(
+    [link, ...read().filter((l) => l.code !== link.code && alive(l))].slice(
+      0,
+      MAX_KEPT,
+    ),
   );
-  return link;
 }
 
 export function forgetGuestLink(code: string) {
-  store.set((prev) => prev.filter((l) => l.code !== code));
+  write(read().filter((l) => l.code !== code));
 }
 
-export function shortUrlFor(code: string) {
-  return `${site.shortHost}/${code}`;
+export function displayUrl(shortUrl: string) {
+  return shortUrl.replace(/^https?:\/\//, "");
 }
 
 /** "in 6 days", "in 5 hours", … */

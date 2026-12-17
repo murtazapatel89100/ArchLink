@@ -3,29 +3,49 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ClicksAreaChart, Sparkline } from "@/components/charts";
-import { ArrowUpRight, TrendingUp } from "@/components/icons";
-import {
-  DomainBadge,
-  FlagIcon,
-  SegmentedControl,
-  StatusPill,
-} from "@/components/ui";
-import { GLOBAL_DAILY_CLICKS } from "@/lib/mock-data";
-import { site } from "@/lib/site";
-import { useLinks } from "@/lib/store";
+import { ArrowUpRight } from "@/components/icons";
+import { DomainBadge, SegmentedControl, StatusPill } from "@/components/ui";
+import { getOverview } from "@/lib/actions";
+import { hostOf } from "@/lib/adapters";
+import { useAction, useLinks } from "@/lib/client-data";
+import { cn } from "@/lib/cn";
 
 type Range = "7d" | "30d" | "90d";
 
+const RANGE_DAYS: Record<Range, number> = { "7d": 7, "30d": 30, "90d": 90 };
+
+function StatCard({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: string;
+  hint: string;
+}) {
+  return (
+    <div className="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
+      <div className="text-[12px] font-medium text-text-secondary">{label}</div>
+      <div className="mt-2 font-mono text-[30px] leading-tight font-semibold text-text-primary tabular-nums truncate">
+        {value}
+      </div>
+      <div className="mt-1 text-[11px] text-text-secondary truncate">
+        {hint}
+      </div>
+    </div>
+  );
+}
+
 export default function AnalyticsPage() {
   const router = useRouter();
-  const links = useLinks();
+  const links = useLinks().data ?? [];
   const [range, setRange] = useState<Range>("30d");
-
-  const host = site.shortHost;
-  const totalClicks = links.reduce((sum, l) => sum + l.clicks, 0);
-  const topFive = [...links].sort((a, b) => b.clicks - a.clicks).slice(0, 5);
-  const series =
-    range === "7d" ? GLOBAL_DAILY_CLICKS.slice(-7) : GLOBAL_DAILY_CLICKS;
+  const days = RANGE_DAYS[range];
+  const overview = useAction(() => getOverview(days), String(days));
+  const data = overview.data;
+  const byCode = new Map(links.map((l) => [l.code, l]));
+  const topLinks = data?.topLinks.slice(0, 5) ?? [];
+  const top = topLinks[0];
   const open = (code: string) => router.push(`/dashboard/links/${code}`);
 
   return (
@@ -47,65 +67,53 @@ export default function AnalyticsPage() {
       </div>
 
       <div className="w-full max-w-[1200px] mx-auto p-4 sm:p-6 space-y-5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-medium text-text-secondary">
-                Total clicks (all links)
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-success/12 px-2 py-0.5 font-mono text-[11px] text-success">
-                <TrendingUp size={11} /> +21.8%
-              </span>
-            </div>
-            <div className="mt-2 font-mono text-[30px] leading-tight font-semibold text-text-primary tabular-nums">
-              {totalClicks.toLocaleString()}
-            </div>
-            <div className="mt-1 text-[11px] text-text-secondary">
-              Across {links.length} short link{links.length === 1 ? "" : "s"}
-            </div>
+        {overview.error && !data && (
+          <div
+            role="alert"
+            className="rounded-[12px] border border-app-border bg-app-surface px-5 py-4 text-[13px] text-text-secondary"
+          >
+            Couldn't load analytics: {overview.error.detail}{" "}
+            <button
+              type="button"
+              onClick={overview.reload}
+              className="text-accent hover:underline"
+            >
+              Try again
+            </button>
           </div>
+        )}
 
-          <div className="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
-            <div className="text-[12px] font-medium text-text-secondary">
-              Links created this month
-            </div>
-            <div className="mt-2 font-mono text-[30px] leading-tight font-semibold text-text-primary tabular-nums">
-              28
-            </div>
-            <div className="mt-1 text-[11px] text-text-secondary">
-              19 generated · 9 custom aliases
-            </div>
-          </div>
-
-          <div className="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
-            <div className="text-[12px] font-medium text-text-secondary">
-              Top country
-            </div>
-            <div className="mt-2.5 flex items-center gap-2.5">
-              <FlagIcon code="IN" />
-              <span className="text-[20px] font-semibold text-text-primary">
-                India
-              </span>
-            </div>
-            <div className="mt-2 font-mono text-[11px] text-text-secondary tabular-nums">
-              1,014 clicks (32.9%)
-            </div>
-          </div>
-
-          <div className="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
-            <div className="text-[12px] font-medium text-text-secondary">
-              Top referrer
-            </div>
-            <div className="mt-2.5 flex items-center gap-2">
-              <DomainBadge domain="github.com" />
-              <span className="font-mono text-[17px] font-semibold text-text-primary">
-                github.com
-              </span>
-            </div>
-            <div className="mt-2 font-mono text-[11px] text-text-secondary tabular-nums">
-              821 clicks (26.6%)
-            </div>
-          </div>
+        <div
+          aria-busy={overview.loading || undefined}
+          className={cn(
+            "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 transition-opacity",
+            overview.loading && "opacity-60",
+          )}
+        >
+          <StatCard
+            label="Total clicks (all links)"
+            value={data ? data.totalClicks.toLocaleString() : "—"}
+            hint="All-time redirects"
+          />
+          <StatCard
+            label={`Clicks in ${range}`}
+            value={data ? data.clicksInRange.toLocaleString() : "—"}
+            hint={`Last ${days} days, UTC`}
+          />
+          <StatCard
+            label="Links"
+            value={data ? data.links.toLocaleString() : "—"}
+            hint="Short links you own"
+          />
+          <StatCard
+            label={`Top link (${range})`}
+            value={top ? `/${top.code}` : "—"}
+            hint={
+              top
+                ? `${top.clicks.toLocaleString()} clicks`
+                : "No clicks in this range"
+            }
+          />
         </div>
 
         <div className="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
@@ -115,21 +123,19 @@ export default function AnalyticsPage() {
                 Global clicks per day
               </h2>
               <p className="text-[12px] text-text-secondary mt-0.5">
-                Aggregate redirect throughput on {host}
+                Redirects across all your links, last {days} days
               </p>
             </div>
-            <span className="font-mono text-[12px] text-text-secondary">
-              p99 redirect: 4.2ms
-            </span>
+            <span className="font-mono text-[12px] text-accent">UTC</span>
           </div>
-          <ClicksAreaChart points={series} height={235} />
+          <ClicksAreaChart points={data?.dailySeries ?? []} height={235} />
         </div>
 
         <div className="rounded-[12px] border border-app-border bg-app-surface overflow-hidden">
           <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
             <div>
               <h2 className="text-[14px] font-semibold text-text-primary">
-                Top 5 links
+                Top 5 links ({range})
               </h2>
               <p className="text-[12px] text-text-secondary mt-0.5">
                 Click a row to inspect per-link geographic and device analytics
@@ -150,59 +156,80 @@ export default function AnalyticsPage() {
                     14d Trend
                   </th>
                   <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 pl-3 pr-5 text-right">Clicks</th>
+                  <th className="py-2.5 pl-3 pr-5 text-right">
+                    Clicks ({range})
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-app-border text-[13px]">
-                {topFive.map((lnk, idx) => (
-                  <tr
-                    key={lnk.id}
-                    onClick={() => open(lnk.code)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") open(lnk.code);
-                    }}
-                    tabIndex={0}
-                    className="hover:bg-app-surface-secondary/60 transition-colors cursor-pointer"
-                  >
-                    <td className="py-3 pl-5 pr-3 font-mono text-[12px] text-text-secondary tabular-nums">
-                      #{idx + 1}
-                    </td>
-                    <td className="py-3 px-3 font-mono font-medium text-accent whitespace-nowrap">
-                      {host}/{lnk.code}
-                    </td>
-                    <td className="hidden md:table-cell py-3 px-3 max-w-[320px]">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <DomainBadge domain={lnk.domain} />
-                        <span className="font-mono text-[12px] text-text-secondary truncate">
-                          {lnk.targetUrl}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="hidden lg:table-cell py-3 px-3">
-                      <Sparkline
-                        data={lnk.sparkline}
-                        muted={lnk.status === "expired"}
-                      />
-                    </td>
-                    <td className="py-3 px-3">
-                      <StatusPill
-                        status={lnk.status}
-                        label={
-                          lnk.status === "active" ? "Active" : lnk.expiresLabel
-                        }
-                      />
-                    </td>
-                    <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-text-primary tabular-nums">
-                        {lnk.clicks.toLocaleString()}
-                        <ArrowUpRight
-                          size={13}
-                          className="text-text-secondary"
-                        />
-                      </span>
+                {topLinks.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-5 py-8 text-center text-text-secondary"
+                    >
+                      {data ? "No clicks in this range yet." : "Loading…"}
                     </td>
                   </tr>
-                ))}
+                )}
+                {topLinks.map((top, idx) => {
+                  const lnk = byCode.get(top.code);
+                  return (
+                    <tr
+                      key={top.code}
+                      onClick={() => open(top.code)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") open(top.code);
+                      }}
+                      tabIndex={0}
+                      className="hover:bg-app-surface-secondary/60 transition-colors cursor-pointer"
+                    >
+                      <td className="py-3 pl-5 pr-3 font-mono text-[12px] text-text-secondary tabular-nums">
+                        #{idx + 1}
+                      </td>
+                      <td className="py-3 px-3 font-mono font-medium text-accent whitespace-nowrap">
+                        {top.shortDisplay}
+                      </td>
+                      <td className="hidden md:table-cell py-3 px-3 max-w-[320px]">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <DomainBadge domain={hostOf(top.targetUrl)} />
+                          <span className="font-mono text-[12px] text-text-secondary truncate">
+                            {top.targetUrl}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="hidden lg:table-cell py-3 px-3">
+                        {lnk && (
+                          <Sparkline
+                            data={lnk.sparkline}
+                            muted={lnk.status === "expired"}
+                          />
+                        )}
+                      </td>
+                      <td className="py-3 px-3">
+                        {lnk && (
+                          <StatusPill
+                            status={lnk.status}
+                            label={
+                              lnk.status === "active"
+                                ? "Active"
+                                : lnk.expiresLabel
+                            }
+                          />
+                        )}
+                      </td>
+                      <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-text-primary tabular-nums">
+                          {top.clicks.toLocaleString()}
+                          <ArrowUpRight
+                            size={13}
+                            className="text-text-secondary"
+                          />
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

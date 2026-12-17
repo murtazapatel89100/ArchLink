@@ -14,10 +14,9 @@ import {
   Settings,
 } from "@/components/icons";
 import { Kbd } from "@/components/ui";
+import { useLinks } from "@/lib/client-data";
 import { cn } from "@/lib/cn";
-import type { ShortLinkItem } from "@/lib/mock-data";
-import { site } from "@/lib/site";
-import { useLinks } from "@/lib/store";
+import type { ShortLinkItem } from "@/lib/view";
 
 interface PaletteAction {
   id: string;
@@ -76,7 +75,7 @@ const ACTIONS: PaletteAction[] = [
 /** ⌘K palette. Render it only while open so its search state starts fresh each time. */
 export function CommandPalette({ onClose }: { onClose: () => void }) {
   const router = useRouter();
-  const links = useLinks();
+  const links = useLinks().data ?? [];
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -222,7 +221,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                         className="text-accent shrink-0"
                       />
                       <span className="font-mono text-[13px] font-medium text-accent shrink-0">
-                        {site.shortHost}/{lnk.code}
+                        {lnk.shortDisplay}
                       </span>
                       <ArrowRight
                         size={12}
@@ -252,7 +251,9 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
               <Kbd>↵</Kbd> Open
             </span>
           </div>
-          <span className="font-mono">{site.shortHost}</span>
+          <span className="font-mono">
+            {links[0]?.shortDisplay.split("/")[0]}
+          </span>
         </div>
       </div>
     </div>,

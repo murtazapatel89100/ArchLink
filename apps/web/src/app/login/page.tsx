@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft, Info } from "@/components/icons";
 import { ArchLogoTile } from "@/components/ui";
-import { signInWithGoogle } from "@/lib/auth";
+import { startSignIn } from "@/lib/auth";
+import { LoginError } from "./LoginError";
 import { NextField } from "./NextField";
 
 function GoogleLogo() {
@@ -54,7 +55,7 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <form action={signInWithGoogle} className="mt-6">
+          <form action={startSignIn} className="mt-6">
             <Suspense
               fallback={<input type="hidden" name="next" value="/dashboard" />}
             >
@@ -69,9 +70,14 @@ export default function LoginPage() {
             </button>
           </form>
 
+          <Suspense fallback={null}>
+            <LoginError />
+          </Suspense>
+
           <p className="mt-4 flex items-start gap-2 rounded-[8px] border border-app-border bg-app-surface-secondary/60 px-3 py-2 text-[12px] text-text-secondary">
             <Info size={14} strokeWidth={1.75} className="mt-px shrink-0" />
-            Mock sign-in — no Google account is contacted yet.
+            ArchLink only receives your name, email and photo from Google —
+            never your password.
           </p>
         </div>
 

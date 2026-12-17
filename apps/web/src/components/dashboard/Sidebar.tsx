@@ -15,9 +15,9 @@ import {
   X,
 } from "@/components/icons";
 import { ArchLogoTile, IconButton, Tooltip } from "@/components/ui";
+import { useLinks } from "@/lib/client-data";
 import { cn } from "@/lib/cn";
 import { createPersistedStore, usePersistedStore } from "@/lib/persisted-store";
-import { useLinks } from "@/lib/store";
 
 interface NavItem {
   href: string;
@@ -115,7 +115,7 @@ export function Sidebar({ drawer, onClose }: SidebarProps) {
             <span className="flex-1 text-left truncate">{item.label}</span>
             {item.showCount && (
               <span className="font-mono text-[11px] text-text-secondary tabular-nums">
-                {links.length}
+                {links.data?.length ?? "–"}
               </span>
             )}
           </>

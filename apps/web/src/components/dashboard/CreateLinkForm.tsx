@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useState, useTransition } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -19,12 +19,11 @@ import {
   QrCodeCard,
   SegmentedControl,
 } from "@/components/ui";
+import { createLink } from "@/lib/actions";
+import { linksCache, useLinks, useShortHost } from "@/lib/client-data";
 import { cn } from "@/lib/cn";
-import { randomCode } from "@/lib/guest-links";
-import { MOCK_USER, RESERVED_WORDS, type ShortLinkItem } from "@/lib/mock-data";
-import { site } from "@/lib/site";
-import { actions, useLinks } from "@/lib/store";
 import { pushToast } from "@/lib/toast";
+import { RESERVED_WORDS, type ShortLinkItem } from "@/lib/view";
 
 type ExpiryOption = "never" | "1d" | "7d" | "30d" | "custom";
 
@@ -34,25 +33,47 @@ type AliasState =
 
 const URL_PATTERN = /^https?:\/\/[^\s/$.?#].[^\s]*$/i;
 
-const EXPIRY_LABEL: Record<Exclude<ExpiryOption, "custom">, string> = {
-  never: "Never",
-  "1d": "Expires in 1d",
-  "7d": "Expires in 7d",
-  "30d": "Expires in 30d",
+const EXPIRY_DAYS: Record<Exclude<ExpiryOption, "never" | "custom">, number> = {
+  "1d": 1,
+  "7d": 7,
+  "30d": 30,
 };
+
+/** `datetime-local` value for a week from now, as the custom expiry default. */
+function inAWeek() {
+  const d = new Date(Date.now() + 7 * 86_400_000);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset(), 0, 0);
+  return d.toISOString().slice(0, 16);
+}
+
+function expiresAtFor(
+  expiry: ExpiryOption,
+  customDate: string,
+): string | undefined {
+  if (expiry === "never") return undefined;
+  if (expiry === "custom") return new Date(customDate).toISOString();
+  return new Date(Date.now() + EXPIRY_DAYS[expiry] * 86_400_000).toISOString();
+}
 
 export interface CreateLinkFormProps {
   initialUrl?: string;
 }
 
 export function CreateLinkForm({ initialUrl = "" }: CreateLinkFormProps) {
-  const links = useLinks();
-  const host = site.shortHost;
+  const links = useLinks().data ?? [];
+  const host = useShortHost();
+  const [pending, startTransition] = useTransition();
+  const [serverAliasError, setServerAliasError] = useState<{
+    alias: string;
+    status: "taken" | "reserved" | "invalid";
+    message: string;
+  } | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const [targetUrl, setTargetUrl] = useState(initialUrl);
   const [alias, setAlias] = useState("");
   const [expiry, setExpiry] = useState<ExpiryOption>("never");
-  const [customDate, setCustomDate] = useState("2026-04-15T18:00");
+  const [customDate, setCustomDate] = useState(inAWeek);
   const [createdLink, setCreatedLink] = useState<ShortLinkItem | null>(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
 
@@ -73,9 +94,14 @@ export function CreateLinkForm({ initialUrl = "" }: CreateLinkFormProps) {
       return { status: "reserved", message: "reserved word" };
     if (links.some((l) => l.code.toLowerCase() === lower))
       return { status: "taken", message: "taken" };
-    if (!/^[a-zA-Z0-9-_]+$/.test(clean)) {
-      return { status: "invalid", message: "letters, numbers, - and _ only" };
+    if (!/^[a-zA-Z0-9_-]{3,32}$/.test(clean)) {
+      return { status: "invalid", message: "3–32 letters, numbers, - and _" };
     }
+    if (serverAliasError?.alias === clean)
+      return {
+        status: serverAliasError.status,
+        message: serverAliasError.message,
+      };
     return { status: "available", message: "available" };
   })();
 
@@ -83,49 +109,48 @@ export function CreateLinkForm({ initialUrl = "" }: CreateLinkFormProps) {
     urlState === "valid" &&
     (aliasState.status === "empty" || aliasState.status === "available");
 
+  const customInvalid =
+    expiry === "custom" &&
+    (!customDate ||
+      Number.isNaN(Date.parse(customDate)) ||
+      Date.parse(customDate) <= Date.now());
+
   const handleShorten = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!canSubmit) return;
-
-    const code = alias.trim() || randomCode();
-
-    let domain = "example.com";
-    try {
-      domain = new URL(trimmedUrl).hostname.replace(/^www\./, "");
-    } catch {
-      domain = "example.com";
-    }
-
-    const item: ShortLinkItem = {
-      id: `lnk-${Date.now()}`,
-      code,
-      targetUrl: trimmedUrl,
-      domain,
-      clicks: 0,
-      rangeDeltaPct: 0,
-      sparkline: Array.from({ length: 14 }, () => 0),
-      createdRelative: "Just now",
-      createdAt: new Date().toUTCString().replace("GMT", "UTC"),
-      expiresLabel:
-        expiry === "custom"
-          ? `Expires ${customDate.slice(0, 10)}`
-          : EXPIRY_LABEL[expiry],
-      status: expiry === "1d" ? "expiring" : "active",
-      isCustomAlias: Boolean(alias.trim()),
-      createdBy: MOCK_USER.email,
-      dailySeries: [],
-      countries: [],
-      devices: [],
-      referrers: [],
-    };
-
-    actions.addLink(item);
-    pushToast(`Link shortened — ${host}/${item.code}`, "success");
-    setCreatedLink(item);
+    if (!canSubmit || customInvalid || pending) return;
+    setFormError(null);
+    const cleanAlias = alias.trim();
+    startTransition(async () => {
+      const res = await createLink({
+        url: trimmedUrl,
+        alias: cleanAlias || undefined,
+        expiresAt: expiresAtFor(expiry, customDate),
+      });
+      if (!res.ok) {
+        const { code, detail } = res.error;
+        if (code === "alias_taken")
+          setServerAliasError({
+            alias: cleanAlias,
+            status: "taken",
+            message: "taken",
+          });
+        else if (code === "alias_reserved")
+          setServerAliasError({
+            alias: cleanAlias,
+            status: "reserved",
+            message: "reserved word",
+          });
+        else setFormError(detail);
+        return;
+      }
+      linksCache.add(res.data);
+      pushToast(`Link shortened — ${res.data.shortDisplay}`, "success");
+      setCreatedLink(res.data);
+    });
   };
 
   if (createdLink) {
-    const fullShort = `${host}/${createdLink.code}`;
+    const fullShort = createdLink.shortDisplay;
     return (
       <div className="space-y-5">
         <div className="rounded-[12px] border border-success/30 bg-success/8 p-4 text-center">
@@ -146,7 +171,7 @@ export function CreateLinkForm({ initialUrl = "" }: CreateLinkFormProps) {
               variant="primary"
               leftIcon={copiedUrl ? <Check size={15} /> : <Copy size={15} />}
               onClick={() => {
-                void navigator.clipboard?.writeText(`https://${fullShort}`);
+                void navigator.clipboard?.writeText(createdLink.shortUrl);
                 setCopiedUrl(true);
                 setTimeout(() => setCopiedUrl(false), 1800);
               }}
@@ -169,7 +194,7 @@ export function CreateLinkForm({ initialUrl = "" }: CreateLinkFormProps) {
           </div>
         </div>
 
-        <QrCodeCard shortUrl={fullShort} />
+        <QrCodeCard shortUrl={createdLink.shortUrl} />
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <span className="text-[12px] text-text-secondary">
@@ -299,7 +324,7 @@ export function CreateLinkForm({ initialUrl = "" }: CreateLinkFormProps) {
           {aliasState.status === "invalid" && (
             <span className="inline-flex items-center gap-1 font-mono text-[12px] text-error">
               <X size={13} strokeWidth={2.25} />
-              <span>letters, numbers, - and _ only</span>
+              <span>{aliasState.message}</span>
             </span>
           )}
         </div>
@@ -363,21 +388,39 @@ export function CreateLinkForm({ initialUrl = "" }: CreateLinkFormProps) {
               aria-label="Custom expiry date and time"
               value={customDate}
               onChange={(e) => setCustomDate(e.currentTarget.value)}
+              aria-invalid={customInvalid || undefined}
               className="w-full rounded-[8px] border border-app-border bg-app-bg pl-9 pr-3 py-1.5 font-mono text-[12px] text-text-primary focus:border-accent focus:outline-none"
             />
           </div>
         )}
       </div>
 
+      {expiry === "custom" && customInvalid && (
+        <p className="-mt-3 text-[12px] text-error">
+          Pick a date in the future.
+        </p>
+      )}
+
+      {formError && (
+        <p
+          role="alert"
+          className="flex items-center gap-1.5 text-[13px] text-error"
+        >
+          <AlertTriangle size={14} strokeWidth={1.75} />
+          <span>{formError}</span>
+        </p>
+      )}
+
       {/* Submit */}
       <div className="flex items-center justify-end gap-2 pt-2">
         <Button
           type="submit"
           variant="primary"
-          disabled={!canSubmit}
+          disabled={!canSubmit || customInvalid || pending}
+          aria-busy={pending || undefined}
           className="min-w-[132px]"
         >
-          Shorten
+          {pending ? "Shortening…" : "Shorten"}
         </Button>
       </div>
     </form>

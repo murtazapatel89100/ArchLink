@@ -2,16 +2,11 @@
 
 import type { ReactNode } from "react";
 import { useState } from "react";
-import {
-  AlertTriangle,
-  RefreshCw,
-  ShieldCheck,
-  Trash2,
-} from "@/components/icons";
+import { AlertTriangle, ShieldCheck, Trash2 } from "@/components/icons";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button, ConfirmDialog } from "@/components/ui";
-import { MOCK_USER } from "@/lib/mock-data";
-import { actions } from "@/lib/store";
+import { deleteAccount } from "@/lib/actions";
+import { resetClientData, useProfile } from "@/lib/client-data";
 import { pushToast } from "@/lib/toast";
 
 function Section({
@@ -56,8 +51,8 @@ function Section({
 }
 
 export default function SettingsPage() {
-  const [resetOpen, setResetOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const user = useProfile().data;
 
   return (
     <div className="flex flex-col min-h-full">
@@ -74,14 +69,24 @@ export default function SettingsPage() {
         >
           <div className="flex flex-wrap items-center gap-4">
             <span className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-app-border bg-app-surface-secondary font-mono text-[16px] font-semibold text-accent">
-              {MOCK_USER.initials}
+              {user?.avatarUrl ? (
+                // biome-ignore lint/performance/noImgElement: tiny remote avatar, no optimisation needed
+                <img
+                  src={user.avatarUrl}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full rounded-full object-cover"
+                />
+              ) : (
+                user?.initials
+              )}
             </span>
             <div className="min-w-0 flex-1">
               <div className="text-[15px] font-medium text-text-primary">
-                {MOCK_USER.name}
+                {user?.name ?? "…"}
               </div>
               <div className="font-mono text-[12px] text-text-secondary truncate">
-                {MOCK_USER.email}
+                {user?.email}
               </div>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-success/25 bg-success/12 px-2.5 py-1 text-[12px] font-medium text-success">
@@ -100,25 +105,6 @@ export default function SettingsPage() {
           description="Choose how ArchLink looks on this device."
         >
           <ThemeToggle />
-        </Section>
-
-        <Section
-          title="Demo data"
-          description="Everything in this preview is stored only in your browser."
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[13px] text-text-secondary">
-              Restore the sample links and tokens, discarding anything you
-              created.
-            </p>
-            <Button
-              variant="secondary"
-              leftIcon={<RefreshCw size={14} strokeWidth={1.5} />}
-              onClick={() => setResetOpen(true)}
-            >
-              Reset demo data
-            </Button>
-          </div>
         </Section>
 
         <Section title="Danger zone" danger>
@@ -146,23 +132,20 @@ export default function SettingsPage() {
       </div>
 
       <ConfirmDialog
-        open={resetOpen}
-        onClose={() => setResetOpen(false)}
-        onConfirm={() => {
-          actions.resetDemoData();
-          pushToast("Demo data restored", "success");
-        }}
-        title="Reset demo data?"
-        description="Links and API tokens you created in this browser will be replaced with the sample data."
-        confirmLabel="Reset"
-      />
-
-      <ConfirmDialog
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
-        onConfirm={() => pushToast("Account deletion is mocked", "info")}
+        onConfirm={async () => {
+          resetClientData();
+          // On success the action signs out and redirects; it only returns on failure.
+          const res = await deleteAccount();
+          if (!res.ok)
+            pushToast(
+              `Couldn't delete your account: ${res.error.detail}`,
+              "error",
+            );
+        }}
         title="Delete your account?"
-        description="Your account, links and analytics would be permanently deleted. (This preview doesn't delete anything.)"
+        description="Your account, your links with their click history, and your API tokens will be permanently deleted. This can't be undone."
         confirmLabel="Delete account"
       />
     </div>
