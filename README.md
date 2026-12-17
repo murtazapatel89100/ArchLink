@@ -70,20 +70,31 @@ ArchLink/
 | [Branding](branding/README.md) | Icon, banners, colours, usage rules |
 | [Owner checklist](docs/OWNER-CHECKLIST.md) | Accounts, secrets and settings needed to go live |
 
-## Quick start (once code lands)
+## Quick start
+
+**Everything with Docker** (Postgres + API + web):
 
 ```bash
-# API
-cd apps/api && cp .env.example .env && uv sync && uv run alembic upgrade head && uv run fastapi dev app/main.py
+cp .env.example .env        # fill in the secrets
+docker compose up -d --build
+# API + short links: http://localhost:8000   ·   web app: http://localhost:3000
+```
+
+**Or run the pieces locally:**
+
+```bash
+# API (SQLite, local sign-in without Google)
+cd apps/api && cp .env.example .env && uv sync
+AUTH_DEV_LOGIN=true uv run fastapi dev            # http://localhost:8000/docs
 
 # Web
-pnpm install && cp apps/web/.env.example apps/web/.env.local && pnpm --filter web dev
+cd apps/web && cp .env.example .env.local && pnpm install && pnpm dev   # http://localhost:3000
 
 # Desktop
-pnpm --filter desktop tauri dev
+cd apps/desktop && pnpm install && pnpm tauri dev
 
 # CLI
-cargo run -p archlink-cli -- login --server http://localhost:8000
+cargo run -p archlink-cli -- --server http://localhost:8000 login
 ```
 
 Full details: [`docs/development.md`](docs/development.md).

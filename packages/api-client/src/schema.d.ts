@@ -402,6 +402,11 @@ export interface components {
             google: boolean;
             /** Guest Links */
             guest_links: boolean;
+            /**
+             * Public Base Url
+             * @description Base URL that short links are served from
+             */
+            public_base_url: string;
             /** Tokens */
             tokens: boolean;
         };

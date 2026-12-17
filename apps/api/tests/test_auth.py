@@ -29,6 +29,7 @@ def test_me_for_admin_key(client: TestClient) -> None:
         "google": False,
         "guest_links": True,
         "dev_login": False,
+        "public_base_url": "https://go.example.test",
     }
 
 

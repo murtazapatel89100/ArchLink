@@ -45,10 +45,14 @@ Generate a key: `python -c "import secrets; print(secrets.token_urlsafe(40))"`
 
 | Variable | Default | Required | Description |
 |---|---|---|---|
-| `ARCHLINK_API_URL` | `http://localhost:8000` | **yes** | API base URL, used server-side only |
-| `APP_URL` | `http://localhost:3000` | **yes** | Public URL of the dashboard; `APP_URL/auth/callback` must be in the API's `AUTH_REDIRECT_URIS` for Google sign-in |
-| `SESSION_SECRET` | — | **yes** | ≥ 32 chars; encrypts the session cookie |
-| `SESSION_MAX_AGE_DAYS` | `7` | no | Cookie lifetime |
+| `ARCHLINK_API_URL` | `http://localhost:8000` | **yes** | API base URL, used server-side only (the browser never calls the API directly) |
+| `APP_URL` | `http://localhost:3000` | **yes** | Public URL of the web app. `APP_URL/auth/callback` must be in the API's `AUTH_REDIRECT_URIS`. An `https://` URL makes the cookies `Secure` |
+| `SESSION_SECRET` | — | **yes** | ≥ 32 chars; encrypts the session cookie (`archlink_session`, iron-session). Rotating it signs everyone out |
+
+The session cookie holds the API session token (`als_…`) sealed with `SESSION_SECRET`; it is `HttpOnly`,
+`SameSite=Lax` and lasts up to 30 days (the API's `SESSION_TOKEN_TTL_DAYS` decides when the token itself
+expires). Sign-in uses the API's broker with PKCE: the web app never sees a Google credential.
+Template: [`apps/web/.env.example`](../apps/web/.env.example).
 
 No `NEXT_PUBLIC_*` variable may ever contain a credential.
 

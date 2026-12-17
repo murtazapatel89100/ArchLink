@@ -109,7 +109,8 @@ expand, token management, profiles, JSON output, shell completions ([cli.md](cli
 - [x] Product docs with Fumadocs (`apps/web/content/docs`)
 - [x] Signed-in dashboard: links, create, detail (charts + QR), analytics, API tokens, settings
 - [x] `proxy.ts` guard; Playwright e2e on desktop + mobile viewports
-- [ ] Replace mocks: real Google sign-in via the API ([ADR-0013](adr/0013-google-sign-in-api-broker.md)), server-side session cookie
+- [x] Replace mocks: real Google sign-in via the API ([ADR-0013](adr/0013-google-sign-in-api-broker.md)), server-side session cookie
+- [x] Dashboard, guest form, tokens and settings on the real API (server actions); e2e against a live API with dev sign-in
 - [x] API: public guest-create endpoint ([ADR-0017](adr/0017-guest-links.md))
 - [ ] Deploy to Vercel at `archlink.murtazapatel.dev`
 
@@ -117,9 +118,11 @@ expand, token management, profiles, JSON output, shell completions ([cli.md](cli
 - [x] Tauri v2 + SolidJS + Vite + Tailwind v4 scaffold; frameless window + window-control capabilities
 - [x] UI implemented on mock data ([ADR-0014](adr/0014-solidjs-desktop.md))
 - [x] Storybook, Biome, rustfmt ([ADR-0015](adr/0015-storybook.md))
-- [ ] IPC commands over `archlink-core` replacing mock actions; CSP
-- [ ] Profiles (store) + keychain; Google + token login
-- [ ] Screens; tray; global shortcut; notifications; autostart
+- [x] IPC commands over `archlink-core` replacing mock actions (mock adapter kept for browser, Storybook and tests)
+- [x] Profiles (`tauri-plugin-store`) + OS keychain; Google (PKCE + loopback) and token login
+- [x] Screens wired to the API: links (sparklines), create, detail (per-range stats), analytics overview, tokens, users, settings (profiles, health, account deletion)
+- [ ] CSP
+- [ ] Tray; global shortcut; clipboard; notifications; autostart
 - [ ] Updater + signing; CI builds on Linux / macOS / Windows
 
 ### M9 — Release 0.1.0

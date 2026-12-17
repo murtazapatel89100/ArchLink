@@ -157,6 +157,7 @@ class Features(BaseModel):
     google: bool
     guest_links: bool
     dev_login: bool
+    public_base_url: str = Field(description="Base URL that short links are served from")
 
 
 class AuthInfo(BaseModel):

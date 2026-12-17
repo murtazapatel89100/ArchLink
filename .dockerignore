@@ -1,0 +1,16 @@
+# Root build context (used by apps/web/Dockerfile).
+**/node_modules
+**/.next
+**/.source
+**/target
+**/.venv
+**/__pycache__
+**/test-results
+**/playwright-report
+**/storybook-static
+apps/desktop
+apps/cli
+crates
+branding
+docs
+.git

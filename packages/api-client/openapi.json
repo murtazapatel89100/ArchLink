@@ -208,6 +208,11 @@
             "title": "Guest Links",
             "type": "boolean"
           },
+          "public_base_url": {
+            "description": "Base URL that short links are served from",
+            "title": "Public Base Url",
+            "type": "string"
+          },
           "tokens": {
             "title": "Tokens",
             "type": "boolean"
@@ -217,7 +222,8 @@
           "tokens",
           "google",
           "guest_links",
-          "dev_login"
+          "dev_login",
+          "public_base_url"
         ],
         "title": "Features",
         "type": "object"
