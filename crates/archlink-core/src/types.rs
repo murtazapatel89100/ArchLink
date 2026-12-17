@@ -147,6 +147,9 @@ pub struct Features {
     pub google: bool,
     pub guest_links: bool,
     pub dev_login: bool,
+    /// Base URL that short links are served from.
+    #[serde(default)]
+    pub public_base_url: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

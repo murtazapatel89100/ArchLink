@@ -1,6 +1,7 @@
 import { For, Show } from "solid-js";
 import { Ban, Check, Shield, UserCheck, UserX } from "@/components/icons";
 import { Button } from "@/components/ui";
+import { errorMessage } from "@/lib/api";
 import { actions, state } from "@/lib/store";
 import { pushToast } from "@/lib/toast";
 
@@ -111,8 +112,15 @@ export function UsersScreen() {
                           }
                           onClick={() => {
                             const wasActive = u.active;
-                            actions.toggleUserActive(u.id);
-                            pushToast(`${wasActive ? "Disabled" : "Enabled"} ${u.email}`, "info");
+                            actions
+                              .setUserActiveAsync(u.id, !wasActive)
+                              .then(() =>
+                                pushToast(
+                                  `${wasActive ? "Disabled" : "Enabled"} ${u.email}`,
+                                  "info",
+                                ),
+                              )
+                              .catch((err) => pushToast(errorMessage(err), "error"));
                           }}
                         >
                           {u.active ? "Disable" : "Enable"}

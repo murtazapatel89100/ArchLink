@@ -1,7 +1,8 @@
 import { createSignal, Show } from "solid-js";
 import { Check, ClipboardPaste, Copy, RotateCcw } from "@/components/icons";
 import { ArchLogoTile, Button } from "@/components/ui";
-import { actions, activeProfile } from "@/lib/store";
+import { errorMessage } from "@/lib/api";
+import { actions, activeProfile, shortUrlOf } from "@/lib/store";
 import { pushToast } from "@/lib/toast";
 
 export interface TrayPopoverScreenProps {
@@ -22,37 +23,46 @@ export function TrayPopoverScreen(props: TrayPopoverScreenProps) {
   const [shortenedCode, setShortenedCode] = createSignal<string | null>(props.initialCode ?? null);
 
   const host = () => activeProfile().host;
-  const copyShortUrl = (code: string) =>
-    void navigator.clipboard?.writeText(`https://${host()}/${code}`);
+  const copyShortUrl = (code: string) => void navigator.clipboard?.writeText(shortUrlOf(code));
 
-  const handleQuickShorten = (e: SubmitEvent) => {
+  const handleQuickShorten = async (e: SubmitEvent) => {
     e.preventDefault();
     const target = url().trim();
     if (!target.startsWith("http")) return;
-    const code = alias().trim() || "aB3xY9k";
-    setShortenedCode(code);
-    copyShortUrl(code);
-
-    actions.addLink({
-      id: `lnk-tray-${Date.now()}`,
-      code,
-      targetUrl: target,
-      domain: new URL(target).hostname.replace(/^www\./, ""),
-      clicks: 0,
-      rangeDeltaPct: 0,
-      sparkline: Array(14).fill(0),
-      createdRelative: "Just now",
-      createdAt: "06 Mar 2026, 16:40 UTC",
-      expiresLabel: expiry(),
-      status: "active",
-      isCustomAlias: Boolean(alias().trim()),
-      createdBy: "murtaza@example.com",
-      dailySeries: [],
-      countries: [],
-      devices: [],
-      referrers: [],
-    });
-    pushToast(`Link shortened — ${host()}/${code} copied`, "success");
+    const days = expiry() === "Never" ? 0 : Number.parseInt(expiry(), 10);
+    try {
+      const item = await actions.createLinkAsync(
+        {
+          url: target,
+          alias: alias().trim(),
+          expiresAt: days ? new Date(Date.now() + days * 86_400_000) : undefined,
+        },
+        () => ({
+          id: `lnk-tray-${Date.now()}`,
+          code: alias().trim() || "aB3xY9k",
+          targetUrl: target,
+          domain: new URL(target).hostname.replace(/^www\./, ""),
+          clicks: 0,
+          rangeDeltaPct: 0,
+          sparkline: Array(14).fill(0),
+          createdRelative: "Just now",
+          createdAt: "06 Mar 2026, 16:40 UTC",
+          expiresLabel: expiry(),
+          status: "active",
+          isCustomAlias: Boolean(alias().trim()),
+          createdBy: "murtaza@example.com",
+          dailySeries: [],
+          countries: [],
+          devices: [],
+          referrers: [],
+        }),
+      );
+      setShortenedCode(item.code);
+      void navigator.clipboard?.writeText(item.shortUrl ?? shortUrlOf(item.code));
+      pushToast(`Link shortened — ${host()}/${item.code} copied`, "success");
+    } catch (err) {
+      pushToast(errorMessage(err), "error");
+    }
   };
 
   return (

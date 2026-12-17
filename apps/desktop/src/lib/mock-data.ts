@@ -1,7 +1,8 @@
 export type LinkStatus = "active" | "expiring" | "expired";
 
 export interface CountryStat {
-  code: "IN" | "US" | "DE" | "GB" | "XX";
+  /** ISO-3166 alpha-2, or "XX" for unknown. */
+  code: string;
   name: string;
   clicks: number;
   percentage: number;
@@ -44,6 +45,10 @@ export interface ShortLinkItem {
   countries: CountryStat[];
   devices: DeviceStat[];
   referrers: ReferrerStat[];
+  /** Full short URL as reported by the server (live mode). */
+  shortUrl?: string;
+  /** Range (days) the stats fields cover when loaded from the API. */
+  statsDays?: number;
 }
 
 export interface ApiTokenItem {

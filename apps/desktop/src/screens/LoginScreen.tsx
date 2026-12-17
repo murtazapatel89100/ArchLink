@@ -2,8 +2,9 @@ import { useNavigate } from "@solidjs/router";
 import { createSignal, Show } from "solid-js";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Server, ShieldCheck } from "@/components/icons";
 import { ArchLogoTile, Button } from "@/components/ui";
+import { ApiError, errorMessage, live } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { type AuthMethod, actions, activeProfile } from "@/lib/store";
+import { type AuthMethod, actions, activeProfile, state } from "@/lib/store";
 import { pushToast } from "@/lib/toast";
 
 export interface LoginScreenProps {
@@ -38,32 +39,80 @@ function GoogleLogo() {
 
 export function LoginScreen(props: LoginScreenProps) {
   const navigate = useNavigate();
-  const [serverUrl, setServerUrl] = createSignal(() => `https://${activeProfile().host}`);
-  const [token, setToken] = createSignal("alk_live_8xKmP4vR9zQ2wL");
+  const [serverUrl, setServerUrl] = createSignal(
+    () =>
+      activeProfile().url || (live() ? "http://localhost:8000" : `https://${activeProfile().host}`),
+  );
+  const [token, setToken] = createSignal(live() ? "" : "alk_live_8xKmP4vR9zQ2wL");
   const [showToken, setShowToken] = createSignal(false);
   const [hasError, setHasError] = createSignal(() => props.initialError ?? false);
+  const [errorText, setErrorText] = createSignal("Invalid or revoked token");
   const [loading, setLoading] = createSignal(false);
+  const [googleLoading, setGoogleLoading] = createSignal(false);
 
-  const googleEnabled = () => props.googleEnabled ?? activeProfile().googleEnabled;
+  // Live: offer the browser sign-in unless the server is known to support neither Google nor the
+  // development sign-in (the Rust side picks the provider).
+  const googleEnabled = () =>
+    props.googleEnabled ??
+    (live()
+      ? !state.features || state.features.google || state.features.dev_login
+      : activeProfile().googleEnabled);
+  const googleLabel = () =>
+    live() && state.features && !state.features.google && state.features.dev_login
+      ? "Continue with dev sign-in"
+      : "Continue with Google";
 
-  const connect = (method: AuthMethod) => {
-    actions.signIn(method);
+  const connected = (method: AuthMethod) => {
     pushToast(`Authenticated via ${method} on ${activeProfile().host}`, "success");
     navigate("/links");
   };
 
-  const handleSubmit = (e: SubmitEvent) => {
+  const connect = async (method: AuthMethod) => {
+    if (!live()) {
+      actions.signIn(method);
+      connected(method);
+      return;
+    }
+    setGoogleLoading(true);
+    try {
+      await actions.loginWithGoogle(serverUrl());
+      connected(method);
+    } catch (err) {
+      pushToast(errorMessage(err), "error");
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
     const value = token().trim();
     if (!value || value === "alk_revoked" || hasError()) {
+      setErrorText("Invalid or revoked token");
       setHasError(true);
       return;
     }
     setLoading(true);
-    setTimeout(() => {
+    if (!live()) {
+      setTimeout(() => {
+        setLoading(false);
+        connect("API token");
+      }, 350);
+      return;
+    }
+    try {
+      await actions.loginWithToken(serverUrl(), value);
+      connected("API token");
+    } catch (err) {
+      setErrorText(
+        err instanceof ApiError && err.status === 401
+          ? "Invalid or revoked token"
+          : errorMessage(err),
+      );
+      setHasError(true);
+    } finally {
       setLoading(false);
-      connect("API token");
-    }, 350);
+    }
   };
 
   return (
@@ -117,10 +166,11 @@ export function LoginScreen(props: LoginScreenProps) {
             <button
               type="button"
               onClick={() => connect("Google")}
+              disabled={googleLoading()}
               class="flex h-9 w-full items-center justify-center gap-2.5 rounded-[8px] bg-white px-4 text-[14px] font-medium text-[#09090B] border border-black/10 hover:bg-neutral-100 active:scale-[0.99] transition-all cursor-pointer shadow-xs"
             >
               <GoogleLogo />
-              <span>Continue with Google</span>
+              <span>{googleLoading() ? "Waiting for the browser…" : googleLabel()}</span>
             </button>
 
             <div class="relative flex items-center py-0.5">
@@ -174,7 +224,7 @@ export function LoginScreen(props: LoginScreenProps) {
                   class="mt-2 flex items-center gap-1.5 text-[12px] font-medium text-error"
                 >
                   <AlertCircle size={14} strokeWidth={1.75} class="shrink-0" />
-                  <span>Invalid or revoked token</span>
+                  <span>{errorText()}</span>
                 </div>
               </Show>
             </div>

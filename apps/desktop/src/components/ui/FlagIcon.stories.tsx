@@ -6,7 +6,7 @@ const meta = {
   title: "UI/FlagIcon",
   component: FlagIcon,
   args: { code: "IN" },
-  argTypes: { code: { control: "inline-radio", options: ["IN", "US", "DE", "GB", "XX"] } },
+  argTypes: { code: { control: "inline-radio", options: ["IN", "US", "DE", "GB", "FR", "XX"] } },
   parameters: { layout: "centered" },
 } satisfies Meta<typeof FlagIcon>;
 
@@ -17,7 +17,7 @@ export const Default: Story = {};
 export const AllCodes: Story = {
   render: () => (
     <div class="flex flex-col gap-2 text-[13px] text-text-primary">
-      <For each={["IN", "US", "DE", "GB", "XX"] as const}>
+      <For each={["IN", "US", "DE", "GB", "FR", "XX"] as const}>
         {(code) => (
           <div class="flex items-center gap-2">
             <FlagIcon code={code} />

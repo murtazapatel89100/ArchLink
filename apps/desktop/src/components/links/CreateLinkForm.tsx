@@ -11,6 +11,7 @@ import {
   X,
 } from "@/components/icons";
 import { Button, QrCodeCard, SegmentedControl } from "@/components/ui";
+import { ApiError, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { RESERVED_WORDS, type ShortLinkItem } from "@/lib/mock-data";
 import { actions, activeProfile, state } from "@/lib/store";
@@ -56,6 +57,8 @@ export function CreateLinkForm(props: CreateLinkFormProps) {
   );
   const [createdLink, setCreatedLink] = createSignal<ShortLinkItem | null>(null);
   const [copiedUrl, setCopiedUrl] = createSignal(false);
+  const [submitting, setSubmitting] = createSignal(false);
+  const [rateLimitText, setRateLimitText] = createSignal("Slow down — try again in 34s");
 
   // Live URL validation
   const urlState = createMemo(() => {
@@ -82,12 +85,18 @@ export function CreateLinkForm(props: CreateLinkFormProps) {
   const canSubmit = () =>
     urlState() === "valid" &&
     simulatedError() !== "429" &&
+    !submitting() &&
     (aliasState().status === "empty" || aliasState().status === "available");
 
-  const handleShorten = (e: SubmitEvent) => {
-    e.preventDefault();
-    if (!canSubmit()) return;
+  const expiresAt = (): Date | undefined => {
+    const exp = expiry();
+    if (exp === "never") return undefined;
+    if (exp === "custom") return new Date(customDate());
+    return new Date(Date.now() + Number.parseInt(exp, 10) * 86_400_000);
+  };
 
+  /** The locally built item used outside Tauri (browser dev, Storybook, tests). */
+  const mockItem = (): ShortLinkItem => {
     const code =
       alias().trim() ||
       `zK${Math.floor(10 + Math.random() * 89)}pQ${Math.floor(1 + Math.random() * 9)}`;
@@ -100,7 +109,7 @@ export function CreateLinkForm(props: CreateLinkFormProps) {
     }
 
     const exp = expiry();
-    const item: ShortLinkItem = {
+    return {
       id: `lnk-${Date.now()}`,
       code,
       targetUrl: targetUrl().trim(),
@@ -119,10 +128,32 @@ export function CreateLinkForm(props: CreateLinkFormProps) {
       devices: [],
       referrers: [],
     };
+  };
 
-    actions.addLink(item);
-    pushToast(`Link shortened — ${host()}/${item.code}`, "success");
-    setCreatedLink(item);
+  const handleShorten = async (e: SubmitEvent) => {
+    e.preventDefault();
+    if (!canSubmit()) return;
+
+    setSubmitting(true);
+    try {
+      const item = await actions.createLinkAsync(
+        { url: targetUrl().trim(), alias: alias().trim(), expiresAt: expiresAt() },
+        mockItem,
+      );
+      pushToast(`Link shortened — ${host()}/${item.code}`, "success");
+      setCreatedLink(item);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        setSimulatedError("409");
+      } else if (err instanceof ApiError && err.status === 429) {
+        setRateLimitText(err.detail);
+        setSimulatedError("429");
+      } else {
+        pushToast(errorMessage(err), "error");
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -139,8 +170,7 @@ export function CreateLinkForm(props: CreateLinkFormProps) {
               <div class="flex items-center gap-2">
                 <Clock size={16} strokeWidth={1.75} class="shrink-0" />
                 <span>
-                  <strong class="font-semibold">429 Rate limited:</strong> Slow down — try again in
-                  34s
+                  <strong class="font-semibold">429 Rate limited:</strong> {rateLimitText()}
                 </span>
               </div>
               <button
@@ -351,7 +381,9 @@ export function CreateLinkForm(props: CreateLinkFormProps) {
                     </Show>
                   }
                   onClick={() => {
-                    void navigator.clipboard?.writeText(`https://${fullShort()}`);
+                    void navigator.clipboard?.writeText(
+                      createdLink()?.shortUrl ?? `https://${fullShort()}`,
+                    );
                     setCopiedUrl(true);
                     setTimeout(() => setCopiedUrl(false), 1800);
                   }}

@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { ClicksAreaChart, DevicesDonutChart } from "@/components/charts";
 import {
   AlertTriangle,
@@ -25,6 +25,7 @@ import {
   SegmentedControl,
   StatusPill,
 } from "@/components/ui";
+import { errorMessage, live } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import type { ShortLinkItem } from "@/lib/mock-data";
 import { actions, activeProfile, findLinkByCode, state } from "@/lib/store";
@@ -42,6 +43,11 @@ export function LinkDetailScreen(props: LinkDetailScreenProps) {
   const navigate = useNavigate();
   const code = () => props.code ?? params.code ?? "";
   const link = createMemo(() => findLinkByCode(code()));
+
+  // Deep links to a code that isn't in the loaded page: fetch it (live only; 404 → "not found").
+  createEffect(code, (c) => {
+    if (live() && c && !findLinkByCode(c)) actions.ensureLink(c).catch(() => {});
+  });
 
   return (
     <Show
@@ -97,9 +103,20 @@ function LinkDetailView(props: { link: ShortLinkItem }) {
   const link = () => props.link;
   const fullShortUrl = () => `${activeProfile().host}/${link().code}`;
 
+  const RANGE_DAYS: Record<RangeKey, number> = { "7d": 7, "30d": 30, "90d": 90, "365d": 365 };
+
+  // Live: fetch real stats for the selected range. The API returns exactly that window.
+  createEffect(range, (r) => {
+    if (!live()) return;
+    actions
+      .loadLinkStats(link().code, RANGE_DAYS[r])
+      .catch((err) => pushToast(errorMessage(err), "error"));
+  });
+
   const rangeSeries = createMemo(() => {
     const series = link().dailySeries;
     if (!series.length) return [];
+    if (link().statsDays !== undefined) return series;
     switch (range()) {
       case "7d":
         return series.slice(-7);
@@ -128,7 +145,7 @@ function LinkDetailView(props: { link: ShortLinkItem }) {
   const topReferrer = () => link().referrers[0];
 
   const copyShortUrl = () => {
-    void navigator.clipboard?.writeText(`https://${fullShortUrl()}`);
+    void navigator.clipboard?.writeText(link().shortUrl ?? `https://${fullShortUrl()}`);
     setCopied(true);
     pushToast(`Copied ${fullShortUrl()}`, "success");
     setTimeout(() => setCopied(false), 1600);
@@ -510,9 +527,13 @@ function LinkDetailView(props: { link: ShortLinkItem }) {
         onClose={() => setDeleteOpen(false)}
         onConfirm={() => {
           const deleted = fullShortUrl();
-          actions.deleteLink(link().id);
-          pushToast(`Deleted ${deleted}`, "info");
-          navigate("/links");
+          actions
+            .deleteLinkAsync(link().code)
+            .then(() => {
+              pushToast(`Deleted ${deleted}`, "info");
+              navigate("/links");
+            })
+            .catch((err) => pushToast(errorMessage(err), "error"));
         }}
         title="Delete short link?"
         description={`Permanently delete ${fullShortUrl()} and its ${link().clicks.toLocaleString()} recorded click events?`}
