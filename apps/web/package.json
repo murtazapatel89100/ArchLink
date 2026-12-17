@@ -16,7 +16,7 @@
     "@archlink/api-client": "file:../../packages/api-client",
     "@tabler/icons-react": "^3.55.0",
     "clsx": "^2.1.1",
-    "fumadocs-core": "^16.19.10",
+    "fumadocs-core": "^16.20.5",
     "fumadocs-mdx": "^15.6.5",
     "fumadocs-ui": "^16.19.10",
     "iron-session": "^9.1.1",
