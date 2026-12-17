@@ -16,6 +16,7 @@ import {
   Users,
 } from "@/components/icons";
 import { ArchLogoTile, IconButton, Tooltip } from "@/components/ui";
+import { errorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { actions, activeProfile, state } from "@/lib/store";
 import { pushToast } from "@/lib/toast";
@@ -104,9 +105,14 @@ export function Sidebar() {
       .slice(0, 2)
       .toUpperCase();
 
-  const selectProfile = (id: string) => {
-    const found = actions.selectProfile(id);
-    if (found) pushToast(`Switched to ${found.name} (${found.host})`, "info");
+  const selectProfile = async (id: string) => {
+    try {
+      const found = await actions.selectProfileAsync(id);
+      if (found) pushToast(`Switched to ${found.name} (${found.host})`, "info");
+      if (!state.signedIn) navigate("/login");
+    } catch (err) {
+      pushToast(errorMessage(err), "error");
+    }
   };
 
   const navButton = (item: NavItem) => {
@@ -271,8 +277,10 @@ export function Sidebar() {
               role="menuitem"
               onClick={() => {
                 setProfileMenuOpen(false);
-                actions.signOut();
-                navigate("/login");
+                actions
+                  .signOutAsync()
+                  .catch((err) => pushToast(errorMessage(err), "error"))
+                  .finally(() => navigate("/login"));
               }}
               class="flex w-full items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-[13px] text-error hover:bg-error/10 transition-colors cursor-pointer"
             >

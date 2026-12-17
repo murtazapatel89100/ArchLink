@@ -39,10 +39,13 @@ cargo build                          # Rust workspace (core, cli, desktop)
 cd apps/api
 cp .env.example .env                 # set ARCHLINK_API_KEY
 uv run alembic upgrade head          # creates archlink.db (SQLite)
-uv run fastapi dev app/main.py       # auto-reload; Swagger at /docs
+AUTH_DEV_LOGIN=true uv run fastapi dev   # auto-reload; Swagger at /docs
 ```
 
-Use Postgres locally instead: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=dev postgres:17` and set
+`AUTH_DEV_LOGIN=true` turns on a local stand-in for Google: every client's "Sign in with Google" opens a
+page on the API where you type any email. It's refused outside `development`/`test`.
+
+Use Postgres locally instead: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=dev postgres:18-alpine` and set
 `DATABASE_URL=postgresql+psycopg://postgres:dev@localhost:5432/postgres`.
 
 ### Web — http://localhost:3000

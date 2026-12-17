@@ -4,7 +4,7 @@ export const site = {
   description:
     "Self-hosted URL shortener with click analytics — part of the Arch suite.",
   url: "https://archlink.murtazapatel.dev",
-  /** Host that short links are served from (mock until the API is deployed). */
+  /** Short-link host of the hosted service, used in marketing copy (the dashboard uses the API's URLs). */
   shortHost: "l.murtazapatel.dev",
   github: "https://github.com/murtazapatel89100/ArchLink",
   releases: "https://github.com/murtazapatel89100/ArchLink/releases",

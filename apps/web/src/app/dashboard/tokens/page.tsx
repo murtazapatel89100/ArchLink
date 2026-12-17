@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useState, useTransition } from "react";
 import {
   AlertTriangle,
   Check,
@@ -16,10 +16,10 @@ import {
   Modal,
   ScopeChip,
 } from "@/components/ui";
-import { randomCode } from "@/lib/guest-links";
-import type { ApiTokenItem } from "@/lib/mock-data";
-import { actions, useTokens } from "@/lib/store";
+import { createToken, listTokens, revokeToken } from "@/lib/actions";
+import { useAction } from "@/lib/client-data";
 import { pushToast } from "@/lib/toast";
+import type { ApiTokenItem } from "@/lib/view";
 
 type Scope = ApiTokenItem["scopes"][number];
 
@@ -51,15 +51,11 @@ const EXPIRY_DAYS: Record<string, number | null> = {
 const INPUT_CLASS =
   "w-full rounded-[8px] border border-app-border bg-app-bg px-3 py-2 text-[13px] text-text-primary placeholder:text-text-secondary focus:border-accent focus:outline-none";
 
-const formatDate = (d: Date) =>
-  d.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-
 export default function TokensPage() {
-  const tokens = useTokens();
+  const tokenList = useAction(() => listTokens(), "tokens");
+  const tokens = tokenList.data ?? [];
+  const [pending, startTransition] = useTransition();
+  const [createError, setCreateError] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState("");
   const [scopes, setScopes] = useState<Scope[]>(["links:read", "links:write"]);
@@ -77,29 +73,29 @@ export default function TokensPage() {
 
   const handleGenerate = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!canGenerate) return;
+    if (!canGenerate || pending) return;
 
-    // The public prefix is generated first and the secret is built from it, so nothing derived from the
-    // secret is ever persisted — the secret is only held in memory to show it once.
-    const publicPart = randomCode(6);
-    const secret = `alk_${publicPart}${randomCode(22)}`;
-    const now = new Date();
     const days = EXPIRY_DAYS[expiry];
-    actions.createToken({
-      id: `tok-${Date.now()}`,
-      name: name.trim(),
-      prefix: `alk_${publicPart}…`,
-      scopes,
-      created: formatDate(now),
-      expires:
-        days === null
-          ? "Never"
-          : formatDate(new Date(now.getTime() + days * 86_400_000)),
-      lastUsed: "Never",
+    setCreateError(null);
+    startTransition(async () => {
+      const res = await createToken({
+        name: name.trim(),
+        scopes,
+        expiresAt:
+          days === null
+            ? undefined
+            : new Date(Date.now() + days * 86_400_000).toISOString(),
+      });
+      if (!res.ok) {
+        setCreateError(res.error.detail);
+        return;
+      }
+      // The secret only lives in this component's state until the dialog is closed.
+      tokenList.setData([res.data.token, ...tokens]);
+      setCreateOpen(false);
+      setName("");
+      setRevealedSecret(res.data.secret);
     });
-    setCreateOpen(false);
-    setName("");
-    setRevealedSecret(secret);
   };
 
   return (
@@ -123,7 +119,28 @@ export default function TokensPage() {
           with limited permissions. Optional.
         </p>
 
-        {tokens.length === 0 ? (
+        {tokenList.error && !tokenList.data ? (
+          <div
+            role="alert"
+            className="rounded-[12px] border border-app-border bg-app-surface px-6 py-10 text-center text-[13px] text-text-secondary"
+          >
+            Couldn't load your tokens: {tokenList.error.detail}{" "}
+            <button
+              type="button"
+              onClick={tokenList.reload}
+              className="text-accent hover:underline"
+            >
+              Try again
+            </button>
+          </div>
+        ) : !tokenList.data ? (
+          <div
+            aria-busy="true"
+            className="rounded-[12px] border border-app-border bg-app-surface px-6 py-14 text-center text-[13px] text-text-secondary"
+          >
+            Loading tokens…
+          </div>
+        ) : tokens.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-[12px] border border-app-border bg-app-surface px-6 py-14 text-center">
             <KeyRound size={24} strokeWidth={1.5} className="text-accent" />
             <h2 className="mt-3 text-[15px] font-semibold text-text-primary">
@@ -271,6 +288,12 @@ export default function TokensPage() {
             </select>
           </div>
 
+          {createError && (
+            <p role="alert" className="text-[13px] text-error">
+              {createError}
+            </p>
+          )}
+
           <div className="flex items-center justify-end gap-2 pt-2">
             <Button
               type="button"
@@ -279,8 +302,13 @@ export default function TokensPage() {
             >
               Cancel
             </Button>
-            <Button type="submit" variant="primary" disabled={!canGenerate}>
-              Generate token
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={!canGenerate || pending}
+              aria-busy={pending || undefined}
+            >
+              {pending ? "Generating…" : "Generate token"}
             </Button>
           </div>
         </form>
@@ -346,10 +374,16 @@ export default function TokensPage() {
       <ConfirmDialog
         open={Boolean(revokeTarget)}
         onClose={() => setRevokeTarget(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (revokeTarget) {
-            actions.revokeToken(revokeTarget.id);
-            pushToast(`Revoked token "${revokeTarget.name}"`, "info");
+            const target = revokeTarget;
+            const res = await revokeToken(target.id);
+            if (!res.ok) {
+              pushToast(`Couldn't revoke: ${res.error.detail}`, "error");
+              return;
+            }
+            tokenList.setData(tokens.filter((t) => t.id !== target.id));
+            pushToast(`Revoked token "${target.name}"`, "info");
           }
         }}
         title="Revoke API token?"

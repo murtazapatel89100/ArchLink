@@ -1,6 +1,7 @@
 import { createSignal, For, Show } from "solid-js";
 import { AlertTriangle, Check, Copy, KeyRound, Plus, Trash2 } from "@/components/icons";
 import { Button, Checkbox, ConfirmDialog, Modal, ScopeChip } from "@/components/ui";
+import { errorMessage } from "@/lib/api";
 import type { ApiTokenItem } from "@/lib/mock-data";
 import { actions, state } from "@/lib/store";
 import { pushToast } from "@/lib/toast";
@@ -41,23 +42,38 @@ export function TokensScreen(props: { openCreateInitially?: boolean }) {
 
   const canGenerate = () => name().trim().length > 0 && scopes().length > 0;
 
-  const handleGenerate = (e: SubmitEvent) => {
+  const handleGenerate = async (e: SubmitEvent) => {
     e.preventDefault();
     if (!canGenerate()) return;
 
+    const days = expiry() === "Never" ? 0 : Number.parseInt(expiry(), 10);
     const randPart = "7nQpK4xL9vR2mWz8TcY5bJ";
-    actions.createToken({
-      id: `tok-${Date.now()}`,
-      name: name().trim(),
-      prefix: `alk_${randPart.slice(0, 6)}…`,
-      scopes: scopes(),
-      created: "06 Mar 2026",
-      expires: expiry() === "Never" ? "Never" : "06 Mar 2027",
-      lastUsed: "Never",
-    });
-    setCreateOpen(false);
-    setName("");
-    setRevealedSecret(`alk_${randPart}`);
+    try {
+      const secret = await actions.createTokenAsync(
+        {
+          name: name().trim(),
+          scopes: scopes(),
+          expiresAt: days ? new Date(Date.now() + days * 86_400_000) : undefined,
+        },
+        () => ({
+          item: {
+            id: `tok-${Date.now()}`,
+            name: name().trim(),
+            prefix: `alk_${randPart.slice(0, 6)}…`,
+            scopes: scopes(),
+            created: "06 Mar 2026",
+            expires: expiry() === "Never" ? "Never" : "06 Mar 2027",
+            lastUsed: "Never",
+          },
+          secret: `alk_${randPart}`,
+        }),
+      );
+      setCreateOpen(false);
+      setName("");
+      setRevealedSecret(secret);
+    } catch (err) {
+      pushToast(errorMessage(err), "error");
+    }
   };
 
   return (
@@ -271,8 +287,10 @@ export function TokensScreen(props: { openCreateInitially?: boolean }) {
         onConfirm={() => {
           const target = revokeTarget();
           if (target) {
-            actions.revokeToken(target.id);
-            pushToast(`Revoked token "${target.name}"`, "info");
+            actions
+              .revokeTokenAsync(target.id)
+              .then(() => pushToast(`Revoked token "${target.name}"`, "info"))
+              .catch((err) => pushToast(errorMessage(err), "error"));
           }
         }}
         title="Revoke API token?"

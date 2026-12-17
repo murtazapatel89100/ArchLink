@@ -136,6 +136,7 @@ def list_links(
     q: str | None,
     include_expired: bool,
     owner: str | None,
+    include_sparkline: bool = False,
 ) -> LinkPage:
     stmt = select(Link)
     if not principal.is_admin or owner == "me":
@@ -163,10 +164,24 @@ def list_links(
         if owner_ids
         else {}
     )
+    items = [to_out(link, settings, owners.get(link.owner_id or "")) for link in rows]
+    if include_sparkline:
+        from app.services.stats import sparklines
+
+        series = sparklines(session, [link.id for link in rows if link.id is not None])
+        for item, link in zip(items, rows, strict=True):
+            item.sparkline = series.get(link.id or 0)
     return LinkPage(
-        items=[to_out(link, settings, owners.get(link.owner_id or "")) for link in rows],
+        items=items,
         total=total,
         page=page,
         size=size,
         pages=max(1, math.ceil(total / size)),
     )
+
+
+def visible_links(session: Session, principal: Principal) -> list[Link]:
+    stmt = select(Link)
+    if not principal.is_admin:
+        stmt = stmt.where(Link.owner_id == (principal.user.id if principal.user else None))
+    return list(session.exec(stmt).all())

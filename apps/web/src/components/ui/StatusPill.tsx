@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Ban, Check, Clock, Sparkles } from "@/components/icons";
 import { cn } from "@/lib/cn";
-import type { LinkStatus } from "@/lib/mock-data";
+import type { LinkStatus } from "@/lib/view";
 
 const CONFIG: Record<
   LinkStatus,
@@ -13,7 +13,7 @@ const CONFIG: Record<
     cls: "bg-success/12 text-success border-success/25",
   },
   expiring: {
-    text: "Expires in 3d",
+    text: "Expiring soon",
     icon: <Clock size={12} strokeWidth={1.75} />,
     cls: "bg-warning/12 text-warning border-warning/25",
   },

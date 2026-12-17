@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { Check, Copy, Trash2 } from "@/components/icons";
 import { IconButton } from "@/components/ui";
 import {
+  displayUrl,
   expiresIn,
   forgetGuestLink,
-  shortUrlFor,
   useGuestLinks,
 } from "@/lib/guest-links";
 import { pushToast } from "@/lib/toast";
@@ -17,9 +17,9 @@ function RecentList() {
 
   if (links.length === 0) return null;
 
-  const copy = async (code: string) => {
+  const copy = async (code: string, shortUrl: string) => {
     try {
-      await navigator.clipboard.writeText(`https://${shortUrlFor(code)}`);
+      await navigator.clipboard.writeText(shortUrl);
       setCopiedCode(code);
       pushToast("Copied to clipboard", "success");
       setTimeout(() => setCopiedCode(null), 1600);
@@ -49,7 +49,7 @@ function RecentList() {
           <li key={l.code} className="flex items-center gap-3 px-4 py-2.5">
             <div className="min-w-0 flex-1">
               <div className="truncate font-mono text-[13px] text-accent">
-                {shortUrlFor(l.code)}
+                {displayUrl(l.shortUrl)}
               </div>
               <div
                 className="truncate text-[12px] text-text-secondary"
@@ -65,7 +65,7 @@ function RecentList() {
               <IconButton
                 label="Copy short link"
                 size="sm"
-                onClick={() => copy(l.code)}
+                onClick={() => copy(l.code, l.shortUrl)}
               >
                 {copiedCode === l.code ? (
                   <Check size={14} className="text-success" />

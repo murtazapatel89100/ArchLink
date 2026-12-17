@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/auth/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Account
+         * @description Delete the signed-in user's account, links (and their clicks) and tokens.
+         */
+        delete: operations["delete_account_api_v1_auth_account_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/features": {
         parameters: {
             query?: never;
@@ -151,6 +171,23 @@ export interface paths {
         };
         /** Get Stats */
         get: operations["get_stats_api_v1_links__code__stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stats/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stats Overview */
+        get: operations["stats_overview_api_v1_stats_overview_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -365,6 +402,11 @@ export interface components {
             google: boolean;
             /** Guest Links */
             guest_links: boolean;
+            /**
+             * Public Base Url
+             * @description Base URL that short links are served from
+             */
+            public_base_url: string;
             /** Tokens */
             tokens: boolean;
         };
@@ -452,6 +494,11 @@ export interface components {
             owner: components["schemas"]["OwnerOut"] | null;
             /** Short Url */
             short_url: string;
+            /**
+             * Sparkline
+             * @description Clicks per day for the last 14 days (only with include_sparkline)
+             */
+            sparkline?: number[] | null;
             /** Target Url */
             target_url: string;
         };
@@ -501,6 +548,23 @@ export interface components {
             percentage: number;
             /** Referrer */
             referrer: string;
+        };
+        /**
+         * StatsOverview
+         * @description Totals across every link the caller can see.
+         */
+        StatsOverview: {
+            /** Clicks In Range */
+            clicks_in_range: number;
+            /** Clicks Per Day */
+            clicks_per_day: components["schemas"]["DayClicks"][];
+            /** Links */
+            links: number;
+            range: components["schemas"]["StatsRange"];
+            /** Top Links */
+            top_links: components["schemas"]["TopLink"][];
+            /** Total Clicks */
+            total_clicks: number;
         };
         /** StatsRange */
         StatsRange: {
@@ -574,6 +638,17 @@ export interface components {
             /** Scopes */
             scopes: string[];
         };
+        /** TopLink */
+        TopLink: {
+            /** Clicks */
+            clicks: number;
+            /** Code */
+            code: string;
+            /** Short Url */
+            short_url: string;
+            /** Target Url */
+            target_url: string;
+        };
         /** UserOut */
         UserOut: {
             /** Avatar Url */
@@ -620,6 +695,33 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    delete_account_api_v1_auth_account_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     features_api_v1_auth_features_get: {
         parameters: {
             query?: never;
@@ -800,6 +902,8 @@ export interface operations {
                 include_expired?: boolean;
                 /** @description Admins only: 'me' or a user id */
                 owner?: string | null;
+                /** @description Add 14-day click counts per link */
+                include_sparkline?: boolean;
             };
             header?: never;
             path?: never;
@@ -1027,6 +1131,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stats_overview_api_v1_stats_overview_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatsOverview"];
                 };
             };
             /** @description Validation Error */

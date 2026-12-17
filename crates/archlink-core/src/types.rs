@@ -21,6 +21,9 @@ pub struct Link {
     pub is_expired: bool,
     pub click_count: i64,
     pub owner: Option<Owner>,
+    /// Clicks per day for the last 14 days (only when requested).
+    #[serde(default)]
+    pub sparkline: Option<Vec<i64>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -144,6 +147,9 @@ pub struct Features {
     pub google: bool,
     pub guest_links: bool,
     pub dev_login: bool,
+    /// Base URL that short links are served from.
+    #[serde(default)]
+    pub public_base_url: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -168,6 +174,25 @@ pub struct Health {
     pub status: String,
     pub version: String,
     pub database: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct TopLink {
+    pub code: String,
+    pub short_url: String,
+    pub target_url: String,
+    pub clicks: i64,
+}
+
+/// Totals across every link the caller can see.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct StatsOverview {
+    pub links: i64,
+    pub total_clicks: i64,
+    pub clicks_in_range: i64,
+    pub range: StatsRange,
+    pub clicks_per_day: Vec<DayClicks>,
+    pub top_links: Vec<TopLink>,
 }
 
 /// Where a short link points, from a `HEAD` request (never counted as a click).

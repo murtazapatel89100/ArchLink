@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { type ReactNode, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useState } from "react";
 import { ClicksAreaChart, DevicesDonutChart } from "@/components/charts";
 import {
   AlertTriangle,
@@ -26,49 +26,78 @@ import {
   SegmentedControl,
   StatusPill,
 } from "@/components/ui";
+import { deleteLink, getLinkDetail } from "@/lib/actions";
+import { linksCache, useAction, useLinks } from "@/lib/client-data";
 import { cn } from "@/lib/cn";
-import type { ShortLinkItem } from "@/lib/mock-data";
-import { site } from "@/lib/site";
-import { actions, findLink, useLinks } from "@/lib/store";
 import { pushToast } from "@/lib/toast";
+import type { LinkStatsView, ShortLinkItem } from "@/lib/view";
 
 type RangeKey = "7d" | "30d" | "90d" | "365d";
 
-const subscribeNoop = () => () => {};
-/** True once the client has hydrated (stored links are only known in the browser). */
-function useHydrated() {
-  return useSyncExternalStore(
-    subscribeNoop,
-    () => true,
-    () => false,
-  );
-}
+const RANGE_DAYS: Record<RangeKey, number> = {
+  "7d": 7,
+  "30d": 30,
+  "90d": 90,
+  "365d": 365,
+};
 
 export default function LinkDetailPage() {
   const params = useParams<{ code: string }>();
   const router = useRouter();
-  const links = useLinks();
-  const hydrated = useHydrated();
+  const links = useLinks().data ?? [];
   const code = decodeURIComponent(params.code ?? "");
-  const link = findLink(links, code);
+  const [range, setRange] = useState<RangeKey>("30d");
+  const days = RANGE_DAYS[range];
+  const detail = useAction(() => getLinkDetail(code, days), `${code}:${days}`);
+  const data = detail.data?.link.code === code ? detail.data : null;
 
-  if (link) return <LinkDetailView key={link.id} link={link} links={links} />;
-  // Until hydration, links created in this browser aren't loaded yet — don't flash "not found".
-  if (!hydrated) return null;
+  if (data)
+    return (
+      <LinkDetailView
+        key={data.link.code}
+        link={data.link}
+        stats={data.stats}
+        links={links}
+        range={range}
+        onRangeChange={setRange}
+        loading={detail.loading}
+      />
+    );
+  if (!detail.error || detail.loading)
+    return (
+      <div
+        aria-busy="true"
+        className="flex min-h-full items-center justify-center p-6 text-[13px] text-text-secondary"
+      >
+        Loading link…
+      </div>
+    );
 
+  const notFound = detail.error.status === 404;
   return (
     <div className="flex min-h-full flex-col items-center justify-center p-6 text-center">
       <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-app-border bg-app-surface-secondary text-text-secondary">
         <SearchX size={22} strokeWidth={1.5} />
       </div>
       <h1 className="text-[16px] font-semibold text-text-primary">
-        Link not found
+        {notFound ? "Link not found" : "Couldn't load this link"}
       </h1>
       <p className="mt-1 max-w-sm text-[13px] text-text-secondary">
-        <span className="font-mono text-accent">/{code}</span> doesn't exist on{" "}
-        {site.shortHost} or was deleted.
+        {notFound ? (
+          <>
+            <span className="font-mono text-accent">/{code}</span> doesn't exist
+            or was deleted.
+          </>
+        ) : (
+          detail.error.detail
+        )}
       </p>
-      <div className="mt-5">
+      <div className="mt-5 flex gap-2">
+        {!notFound && (
+          <Button variant="secondary" onClick={detail.reload}>
+            Try again
+          </Button>
+        )}
         <Button
           variant="secondary"
           leftIcon={<ArrowLeft size={15} strokeWidth={1.5} />}
@@ -100,54 +129,40 @@ function Card({
   );
 }
 
-function rangeSeriesFor(link: ShortLinkItem, range: RangeKey) {
-  const series = link.dailySeries;
-  if (!series.length) return [];
-  switch (range) {
-    case "7d":
-      return series.slice(-7);
-    case "30d":
-      return series;
-    case "90d":
-      return series.map((p, idx) => ({
-        date: p.date,
-        clicks: Math.round(p.clicks * (1.35 + (idx % 3) * 0.12)),
-      }));
-    default:
-      return series.map((p, idx) => ({
-        date: p.date,
-        clicks: Math.round(p.clicks * (2.2 + (idx % 4) * 0.15)),
-      }));
-  }
-}
-
 function LinkDetailView({
   link,
+  stats,
   links,
+  range,
+  onRangeChange,
+  loading,
 }: {
   link: ShortLinkItem;
+  stats: LinkStatsView;
   links: ShortLinkItem[];
+  range: RangeKey;
+  onRangeChange: (range: RangeKey) => void;
+  loading: boolean;
 }) {
   const router = useRouter();
-  const [range, setRange] = useState<RangeKey>("30d");
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  const fullShortUrl = `${site.shortHost}/${link.code}`;
-  const rangeSeries = rangeSeriesFor(link, range);
-  const clicksInRange =
-    link.clicks === 0
-      ? 0
-      : Math.min(
-          rangeSeries.reduce((acc, p) => acc + p.clicks, 0),
-          link.clicks,
-        );
-  const topCountry = link.countries[0];
-  const topReferrer = link.referrers[0];
+  const fullShortUrl = link.shortDisplay;
+  const rangeSeries = stats.dailySeries;
+  const clicksInRange = stats.clicksInRange;
+  const totalClicks = stats.totalClicks;
+  const delta = stats.rangeDeltaPct;
+  const topCountry = stats.countries[0];
+  const topReferrer = stats.referrers[0];
+  // Keep the switcher usable even when this link is beyond the cached list.
+  const switcherLinks = links.some((l) => l.code === link.code)
+    ? links
+    : [link, ...links];
 
   const copyShortUrl = () => {
-    void navigator.clipboard?.writeText(`https://${fullShortUrl}`);
+    void navigator.clipboard?.writeText(link.shortUrl);
     setCopied(true);
     pushToast(`Copied ${fullShortUrl}`, "success");
     setTimeout(() => setCopied(false), 1600);
@@ -247,7 +262,7 @@ function LinkDetailView({
             }
             className="h-8 max-w-[200px] rounded-[8px] border border-app-border bg-app-surface-secondary px-2.5 font-mono text-[12px] text-text-secondary focus:border-accent focus:outline-none"
           >
-            {links.map((item) => (
+            {switcherLinks.map((item) => (
               <option key={item.id} value={item.code}>
                 /{item.code} ({item.clicks === 0 ? "0 clicks" : item.status})
               </option>
@@ -290,10 +305,8 @@ function LinkDetailView({
             <AlertTriangle size={17} strokeWidth={1.75} className="shrink-0" />
             <span>
               This link expired on{" "}
-              <strong className="font-semibold">
-                {link.expiredDateText || "12 Jan 2027"}
-              </strong>
-              . Visitors get a 410 page.
+              <strong className="font-semibold">{link.expiredDateText}</strong>.
+              Visitors get a 410 page.
             </span>
           </div>
         )}
@@ -306,7 +319,7 @@ function LinkDetailView({
           <SegmentedControl<RangeKey>
             size="sm"
             value={range}
-            onChange={setRange}
+            onChange={onRangeChange}
             options={[
               { value: "7d", label: "7d" },
               { value: "30d", label: "30d" },
@@ -316,8 +329,14 @@ function LinkDetailView({
           />
         </div>
 
-        {link.clicks > 0 ? (
-          <>
+        {totalClicks > 0 ? (
+          <div
+            aria-busy={loading || undefined}
+            className={cn(
+              "space-y-5 transition-opacity",
+              loading && "opacity-60",
+            )}
+          >
             {/* 4 Stat Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <Card>
@@ -325,7 +344,7 @@ function LinkDetailView({
                   Total clicks
                 </div>
                 <div className="mt-2 font-mono text-[30px] leading-tight font-semibold text-text-primary tabular-nums">
-                  {link.clicks.toLocaleString()}
+                  {totalClicks.toLocaleString()}
                 </div>
                 <div className="mt-1 text-[11px] text-text-secondary">
                   All-time redirects
@@ -337,29 +356,29 @@ function LinkDetailView({
                   <span className="text-[12px] font-medium text-text-secondary">
                     Clicks in {range}
                   </span>
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums",
-                      link.rangeDeltaPct >= 0
-                        ? "bg-success/12 text-success"
-                        : "bg-error/12 text-error",
-                    )}
-                  >
-                    {link.rangeDeltaPct >= 0 ? (
-                      <TrendingUp size={11} />
-                    ) : (
-                      <TrendingDown size={11} />
-                    )}
-                    {link.rangeDeltaPct >= 0
-                      ? `+${link.rangeDeltaPct}%`
-                      : `${link.rangeDeltaPct}%`}
-                  </span>
+                  {delta !== null && (
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums",
+                        delta >= 0
+                          ? "bg-success/12 text-success"
+                          : "bg-error/12 text-error",
+                      )}
+                    >
+                      {delta >= 0 ? (
+                        <TrendingUp size={11} />
+                      ) : (
+                        <TrendingDown size={11} />
+                      )}
+                      {delta >= 0 ? `+${delta}%` : `${delta}%`}
+                    </span>
+                  )}
                 </div>
                 <div className="mt-2 font-mono text-[30px] leading-tight font-semibold text-text-primary tabular-nums">
                   {clicksInRange.toLocaleString()}
                 </div>
                 <div className="mt-1 text-[11px] text-text-secondary">
-                  vs. previous {range}
+                  {delta !== null ? `vs. previous ${range}` : `Last ${range}`}
                 </div>
               </Card>
 
@@ -419,7 +438,12 @@ function LinkDetailView({
                   Top countries
                 </h3>
                 <div className="space-y-3">
-                  {link.countries.map((c) => (
+                  {stats.countries.length === 0 && (
+                    <p className="text-[13px] text-text-secondary">
+                      No clicks in this range.
+                    </p>
+                  )}
+                  {stats.countries.map((c) => (
                     <div key={c.code} className="space-y-1.5">
                       <div className="flex items-center justify-between text-[13px]">
                         <div className="flex items-center gap-2">
@@ -450,7 +474,7 @@ function LinkDetailView({
                 <h3 className="text-[14px] font-semibold text-text-primary mb-4">
                   Devices
                 </h3>
-                <DevicesDonutChart devices={link.devices} />
+                <DevicesDonutChart devices={stats.devices} />
               </Card>
 
               <Card>
@@ -458,7 +482,12 @@ function LinkDetailView({
                   Top referrers
                 </h3>
                 <div className="space-y-2.5">
-                  {link.referrers.map((ref) => (
+                  {stats.referrers.length === 0 && (
+                    <p className="text-[13px] text-text-secondary">
+                      No referrers in this range.
+                    </p>
+                  )}
+                  {stats.referrers.map((ref) => (
                     <div
                       key={ref.source}
                       className="flex items-center justify-between rounded-[8px] border border-app-border/60 bg-app-bg/40 px-3 py-2"
@@ -491,7 +520,7 @@ function LinkDetailView({
                 </dl>
               </Card>
             </div>
-          </>
+          </div>
         ) : (
           /* EMPTY ANALYTICS STATE */
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -543,19 +572,24 @@ function LinkDetailView({
         subtitle={link.targetUrl}
         maxWidth="max-w-[380px]"
       >
-        <QrCodeCard shortUrl={fullShortUrl} onCopy={copyShortUrl} />
+        <QrCodeCard shortUrl={link.shortUrl} onCopy={copyShortUrl} />
       </Modal>
 
       <ConfirmDialog
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
-        onConfirm={() => {
-          actions.deleteLink(link.id);
+        onConfirm={async () => {
+          const res = await deleteLink(link.code);
+          if (!res.ok) {
+            pushToast(`Couldn't delete: ${res.error.detail}`, "error");
+            return;
+          }
+          linksCache.remove(link.code);
           pushToast(`Deleted ${fullShortUrl}`, "info");
           router.push("/dashboard");
         }}
         title="Delete short link?"
-        description={`Permanently delete ${fullShortUrl} and its ${link.clicks.toLocaleString()} recorded click events?`}
+        description={`Permanently delete ${fullShortUrl} and its ${totalClicks.toLocaleString()} recorded click events?`}
         confirmLabel="Delete"
       />
     </div>

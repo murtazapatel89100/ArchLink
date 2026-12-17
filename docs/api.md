@@ -241,7 +241,8 @@ exposed to anyone but admins ([ADR-0017](adr/0017-guest-links.md)).
 | `GET /api/v1/links/{code}/stats?days` | `stats:read` | `200` `LinkStats` | 404 |
 
 List query: `page` ≥ 1 (default 1), `size` 1–100 (default 20), `q` substring on code/target,
-`include_expired` (default `true`), `owner` (admins only: `me`, a user id, or omitted for all).
+`include_expired` (default `true`), `owner` (admins only: `me`, a user id, or omitted for all),
+`include_sparkline` (default `false`; adds `sparkline`: clicks per day for the last 14 days).
 Sorted by `created_at` desc. Stats `days`: 1–365, default 30.
 
 ```bash
@@ -249,6 +250,12 @@ curl -X POST http://localhost:8000/api/v1/links \
   -H "Authorization: Bearer $ARCHLINK_TOKEN" -H "Content-Type: application/json" \
   -d '{"url":"https://example.com/long","alias":"promo","expires_at":"2027-01-01T00:00:00Z"}'
 ```
+
+### Overview stats
+
+| Method & path | Scope | Success |
+|---|---|---|
+| `GET /api/v1/stats/overview?days` | `stats:read` | `200` `StatsOverview` — `links`, `total_clicks`, `clicks_in_range`, `range`, `clicks_per_day`, `top_links` (top 5 in range) across every link you can see |
 
 ### Auth
 
@@ -260,6 +267,7 @@ curl -X POST http://localhost:8000/api/v1/links \
 | `GET /api/v1/auth/google/callback` | public (browser, from Google) | `302` to client `redirect_uri?code&state`, or an HTML page showing the code for `oob` |
 | `POST /api/v1/auth/token` | public | `AuthTokenRequest` → `200` `AuthTokenResponse` · `400 invalid_grant` |
 | `POST /api/v1/auth/logout` | session token | Revokes the current session · `204` |
+| `DELETE /api/v1/auth/account` | session token | Deletes your account, links (with clicks) and tokens · `204`. Admin key / API tokens → `400` |
 
 One-time codes live 60 s and are single-use; pending login requests expire after 10 min.
 

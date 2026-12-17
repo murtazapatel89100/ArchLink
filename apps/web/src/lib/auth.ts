@@ -1,28 +1,57 @@
 "use server";
 
-import { cookies } from "next/headers";
+// Sign-in through the ArchLink API broker (ADR-0013): PKCE S256, one-time code exchanged in
+// /auth/callback. The API decides whether that's Google or (in development) the dev sign-in page.
+
+import { createHash, randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
-import { SESSION_COOKIE } from "./session";
+import { apiUrl, appUrl, publicApi, unwrap } from "./api";
+import { getPkce, getSession } from "./session";
 
-// Mock authentication: "Continue with Google" just sets a cookie. Real Google OAuth goes through the
-// ArchLink API (docs/adr/0013) and replaces these two actions.
+function base64url(buffer: Buffer) {
+  return buffer.toString("base64url");
+}
 
-export async function signInWithGoogle(formData: FormData) {
-  const next = String(formData.get("next") || "/dashboard");
-  const jar = await cookies();
-  jar.set(SESSION_COOKIE, "mock-session", {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 30,
-  });
-  redirect(
-    next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard",
-  );
+function safeNext(value: FormDataEntryValue | null) {
+  const next = typeof value === "string" ? value : "";
+  return next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+}
+
+export async function startSignIn(formData: FormData) {
+  const features = await unwrap(publicApi().GET("/api/v1/auth/features"));
+  if (!features.ok) redirect("/login?error=unreachable");
+  const { google, dev_login } = features.data;
+  if (!google && !dev_login) redirect("/login?error=not_configured");
+
+  const verifier = base64url(randomBytes(48));
+  const challenge = base64url(createHash("sha256").update(verifier).digest());
+  const state = base64url(randomBytes(16));
+
+  const pkce = await getPkce();
+  pkce.verifier = verifier;
+  pkce.state = state;
+  pkce.next = safeNext(formData.get("next"));
+  await pkce.save();
+
+  const url = new URL(`${apiUrl()}/api/v1/auth/google/start`);
+  url.searchParams.set("redirect_uri", `${appUrl()}/auth/callback`);
+  url.searchParams.set("code_challenge", challenge);
+  url.searchParams.set("code_challenge_method", "S256");
+  url.searchParams.set("state", state);
+  if (!google) url.searchParams.set("provider", "dev");
+  redirect(url.toString());
 }
 
 export async function signOut() {
-  const jar = await cookies();
-  jar.delete(SESSION_COOKIE);
+  const session = await getSession();
+  if (session.token) {
+    const { createArchLinkClient } = await import("@archlink/api-client");
+    const api = createArchLinkClient({
+      baseUrl: apiUrl(),
+      credential: session.token,
+    });
+    await api.POST("/api/v1/auth/logout").catch(() => undefined);
+  }
+  session.destroy();
   redirect("/");
 }

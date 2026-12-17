@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import type { DailyPoint } from "@/lib/mock-data";
+import type { DailyPoint } from "@/lib/view";
 
 const W = 760;
 const PAD_L = 36;

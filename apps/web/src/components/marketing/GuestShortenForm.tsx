@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useState, useTransition } from "react";
 import {
   ArrowRight,
   BarChart3,
@@ -12,11 +12,12 @@ import {
   QrCode,
 } from "@/components/icons";
 import { Button, QrCodeCard } from "@/components/ui";
+import { createGuestLink } from "@/lib/actions";
 import { cn } from "@/lib/cn";
 import {
-  createGuestLink,
+  displayUrl,
   type GuestLink,
-  shortUrlFor,
+  rememberGuestLink,
 } from "@/lib/guest-links";
 import { site } from "@/lib/site";
 import { pushToast } from "@/lib/toast";
@@ -51,21 +52,29 @@ export function GuestShortenForm() {
   const [result, setResult] = useState<GuestLink | null>(null);
   const [copied, setCopied] = useState(false);
   const [showQr, setShowQr] = useState(false);
+  const [pending, startTransition] = useTransition();
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const problem = validate(url);
     setError(problem);
     if (problem) return;
-    const link = createGuestLink(url.trim());
-    setResult(link);
-    setCopied(false);
-    setShowQr(false);
-    setUrl("");
-    pushToast(`Link shortened — ${shortUrlFor(link.code)}`, "success");
+    startTransition(async () => {
+      const res = await createGuestLink(url.trim());
+      if (!res.ok) {
+        setError(res.error.detail);
+        return;
+      }
+      rememberGuestLink(res.data);
+      setResult(res.data);
+      setCopied(false);
+      setShowQr(false);
+      setUrl("");
+      pushToast(`Link shortened — ${displayUrl(res.data.shortUrl)}`, "success");
+    });
   };
 
-  const fullUrl = result ? `https://${shortUrlFor(result.code)}` : "";
+  const fullUrl = result?.shortUrl ?? "";
 
   const copy = async () => {
     try {
@@ -123,8 +132,10 @@ export function GuestShortenForm() {
             size="lg"
             className="h-12 px-6"
             rightIcon={<ArrowRight size={16} />}
+            disabled={pending}
+            aria-busy={pending || undefined}
           >
-            Shorten
+            {pending ? "Shortening…" : "Shorten"}
           </Button>
         </div>
       </form>
@@ -162,7 +173,7 @@ export function GuestShortenForm() {
                 rel="noreferrer"
                 className="mt-1 block truncate font-mono text-[20px] font-medium text-accent hover:underline"
               >
-                {shortUrlFor(result.code)}
+                {displayUrl(result.shortUrl)}
               </a>
               <p
                 className="mt-1 truncate text-[12px] text-text-secondary"
@@ -216,7 +227,7 @@ export function GuestShortenForm() {
 
           {showQr && (
             <div className="mt-4">
-              <QrCodeCard shortUrl={shortUrlFor(result.code)} compact />
+              <QrCodeCard shortUrl={result.shortUrl} compact />
             </div>
           )}
 

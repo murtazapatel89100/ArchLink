@@ -354,7 +354,7 @@ async fn login_with_token_stores_it_and_logout_forgets_it() {
         Mock::given(method("GET"))
             .and(path("/api/v1/auth/features"))
             .respond_with(ResponseTemplate::new(200).set_body_json(
-                json!({"tokens": true, "google": false, "guest_links": true, "dev_login": false}),
+                json!({"tokens": true, "google": false, "guest_links": true, "dev_login": false, "public_base_url": "https://go.test"}),
             )),
     )
     .await;
@@ -397,7 +397,7 @@ async fn login_rejects_google_when_disabled() {
         Mock::given(method("GET"))
             .and(path("/api/v1/auth/features"))
             .respond_with(ResponseTemplate::new(200).set_body_json(
-                json!({"tokens": true, "google": false, "guest_links": true, "dev_login": false}),
+                json!({"tokens": true, "google": false, "guest_links": true, "dev_login": false, "public_base_url": "https://go.test"}),
             )),
     )
     .await;

@@ -15,10 +15,11 @@ import {
   Trash2,
   XCircle,
 } from "@/components/icons";
-import { ArchLogoTile, Button, Modal, Toggle } from "@/components/ui";
+import { ArchLogoTile, Button, ConfirmDialog, Modal, Toggle } from "@/components/ui";
+import { errorMessage, live } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import type { ServerProfile } from "@/lib/mock-data";
-import { actions, state } from "@/lib/store";
+import { actions, activeProfile, state } from "@/lib/store";
 import { pushToast } from "@/lib/toast";
 import { inTauri } from "@/lib/window";
 
@@ -56,11 +57,40 @@ export function SettingsScreen() {
   const [newProfileName, setNewProfileName] = createSignal("");
   const [newProfileUrl, setNewProfileUrl] = createSignal("https://");
   const [checkingUpdate, setCheckingUpdate] = createSignal(false);
+  const [deleteAccountOpen, setDeleteAccountOpen] = createSignal(false);
+
+  const accountName = () => (live() ? (state.account?.name ?? "Signed in") : "Murtaza Patel");
+  const accountEmail = () => (live() ? (state.account?.email ?? "") : "murtaza@example.com");
+  const accountInitials = () =>
+    live()
+      ? accountName()
+          .split(/[\s@._-]+/)
+          .filter(Boolean)
+          .map((w) => w[0])
+          .join("")
+          .slice(0, 2)
+          .toUpperCase()
+      : "MP";
+
+  const signOut = () =>
+    actions
+      .signOutAsync()
+      .catch((err) => pushToast(errorMessage(err), "error"))
+      .finally(() => navigate("/login"));
 
   const runConnectionTest = (prof: ServerProfile) => {
     setTestResults((r) => {
       r[prof.id] = "testing";
     });
+    if (live()) {
+      void actions.testProfile(prof.id).then((result) => {
+        setTestResults((r) => {
+          r[prof.id] = result.ok ? "ok" : "fail";
+        });
+        if (!result.ok && result.error) pushToast(result.error, "error");
+      });
+      return;
+    }
     setTimeout(
       () =>
         setTestResults((r) => {
@@ -89,11 +119,24 @@ export function SettingsScreen() {
     pushToast(`Global shortcut updated to ${combo}`, "success");
   };
 
-  const handleCreateProfile = (e: SubmitEvent) => {
+  const handleCreateProfile = async (e: SubmitEvent) => {
     e.preventDefault();
     const name = newProfileName().trim();
     const url = newProfileUrl().trim();
     if (!name || !url) return;
+    if (live()) {
+      try {
+        await actions.addProfileAsync(name, url);
+      } catch (err) {
+        pushToast(errorMessage(err), "error");
+        return;
+      }
+      setAddOpen(false);
+      setNewProfileName("");
+      setNewProfileUrl("https://");
+      pushToast(`Added server profile "${name}"`, "success");
+      return;
+    }
     let host: string;
     try {
       host = new URL(url).host;
@@ -132,13 +175,15 @@ export function SettingsScreen() {
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
               <span class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-app-border bg-app-surface-secondary font-mono text-[14px] font-semibold text-accent">
-                MP
+                {accountInitials()}
               </span>
               <div>
-                <div class="text-[14px] font-semibold text-text-primary">Murtaza Patel</div>
+                <div class="text-[14px] font-semibold text-text-primary">{accountName()}</div>
                 <div class="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-text-secondary">
-                  <span class="font-mono">murtaza@example.com</span>
-                  <span>·</span>
+                  <Show when={accountEmail()}>
+                    <span class="font-mono">{accountEmail()}</span>
+                    <span>·</span>
+                  </Show>
                   <span class="rounded-full border border-app-border bg-app-surface-secondary px-2 py-0.5 text-[11px] font-medium text-text-primary">
                     Signed in via {state.authMethod}
                   </span>
@@ -146,16 +191,20 @@ export function SettingsScreen() {
               </div>
             </div>
 
-            <Button
-              variant="secondary"
-              leftIcon={<LogOut size={14} strokeWidth={1.5} />}
-              onClick={() => {
-                actions.signOut();
-                navigate("/login");
-              }}
-            >
-              Sign out
-            </Button>
+            <div class="flex items-center gap-2">
+              <Show when={live() && state.authMethod === "Google"}>
+                <Button variant="danger" onClick={() => setDeleteAccountOpen(true)}>
+                  Delete account
+                </Button>
+              </Show>
+              <Button
+                variant="secondary"
+                leftIcon={<LogOut size={14} strokeWidth={1.5} />}
+                onClick={signOut}
+              >
+                Sign out
+              </Button>
+            </div>
           </div>
         </section>
 
@@ -189,8 +238,13 @@ export function SettingsScreen() {
                       aria-label={prof.isDefault ? "Default server" : "Set as default server"}
                       aria-pressed={prof.isDefault ? "true" : "false"}
                       onClick={() => {
-                        actions.setDefaultProfile(prof.id);
-                        pushToast(`Set "${prof.name}" as default server`, "success");
+                        actions
+                          .setDefaultProfileAsync(prof.id)
+                          .then(() => {
+                            pushToast(`Set "${prof.name}" as default server`, "success");
+                            if (!state.signedIn) navigate("/login");
+                          })
+                          .catch((err) => pushToast(errorMessage(err), "error"));
                       }}
                       class={cn(
                         "p-1 rounded transition-colors cursor-pointer",
@@ -252,8 +306,10 @@ export function SettingsScreen() {
                         variant="ghost"
                         aria-label={`Remove ${prof.name}`}
                         onClick={() => {
-                          actions.removeProfile(prof.id);
-                          pushToast(`Removed "${prof.name}"`, "info");
+                          actions
+                            .removeProfileAsync(prof.id)
+                            .then(() => pushToast(`Removed "${prof.name}"`, "info"))
+                            .catch((err) => pushToast(errorMessage(err), "error"));
                         }}
                       >
                         <Trash2
@@ -431,6 +487,23 @@ export function SettingsScreen() {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        open={deleteAccountOpen()}
+        onClose={() => setDeleteAccountOpen(false)}
+        onConfirm={() => {
+          actions
+            .deleteAccountAsync()
+            .then(() => {
+              pushToast("Account deleted", "info");
+              navigate("/login");
+            })
+            .catch((err) => pushToast(errorMessage(err), "error"));
+        }}
+        title="Delete your account?"
+        description={`Permanently delete ${accountEmail() || "this account"} on ${activeProfile().host}, with all its links, click history and tokens. This can't be undone.`}
+        confirmLabel="Delete account"
+      />
     </div>
   );
 }

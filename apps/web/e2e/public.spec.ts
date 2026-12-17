@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { API_URL, expect, test, unique } from "./fixtures";
 
 test("landing page renders hero, features, comparison and FAQ", async ({
   page,
@@ -19,7 +19,7 @@ test("guest can shorten a link: 7-day expiry, no stats", async ({ page }) => {
     .click();
 
   const shortLink = page.getByLabel("Your short link");
-  await expect(shortLink).toContainText("l.murtazapatel.dev/");
+  await expect(shortLink).toContainText("localhost:8810/");
   await expect(
     page
       .locator("#shorten")
@@ -29,6 +29,25 @@ test("guest can shorten a link: 7-day expiry, no stats", async ({ page }) => {
   await expect(
     page.locator("#shorten").getByText(/stats/i).first(),
   ).toBeVisible();
+});
+
+test("guest links redirect but have no stats", async ({ page, request }) => {
+  await page.goto("/");
+  const target = `https://example.com/${unique("guest")}`;
+  await page.locator("#guest-url").fill(target);
+  await page
+    .locator("#shorten")
+    .getByRole("button", { name: /^Shorten/ })
+    .click();
+  const href = await page
+    .getByLabel("Your short link")
+    .getByRole("link")
+    .first()
+    .getAttribute("href");
+  expect(href).toMatch(new RegExp(`^${API_URL}/`));
+  const res = await request.get(href as string, { maxRedirects: 0 });
+  expect(res.status()).toBe(307);
+  expect(res.headers().location).toBe(target);
 });
 
 test("guest URL is validated", async ({ page }) => {
@@ -45,7 +64,8 @@ test("recent guest links persist across reloads on this device", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.locator("#guest-url").fill("https://example.com/persist-me");
+  const target = `https://example.com/${unique("persist")}`;
+  await page.locator("#guest-url").fill(target);
   await page
     .locator("#shorten")
     .getByRole("button", { name: /^Shorten/ })
@@ -53,9 +73,13 @@ test("recent guest links persist across reloads on this device", async ({
   await expect(page.getByLabel("Your short link")).toBeVisible();
 
   await page.reload();
-  await expect(
-    page.getByText("https://example.com/persist-me").first(),
-  ).toBeVisible();
+  const recent = page.getByRole("region", { name: /recent links/i });
+  await expect(recent.getByText(target)).toBeVisible();
+  await recent
+    .getByRole("button", { name: "Remove from this list" })
+    .first()
+    .click();
+  await expect(recent.getByText(target)).toHaveCount(0);
 });
 
 test("docs index and a nested page render", async ({ page }) => {

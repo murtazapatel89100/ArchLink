@@ -57,12 +57,13 @@ uv run fastapi deploy          # first run creates the app and prints its URL
 
 ## 5. Docker / single VPS
 
-`docker-compose.yml` (milestone M7) will run `postgres`, `api` and `web`:
+`docker-compose.yml` runs `postgres`, `api` and `web`; the API applies migrations on start
+(`RUN_MIGRATIONS_ON_STARTUP=true` in its image).
 
 ```bash
-cp .env.example .env     # fill in secrets
-docker compose up -d
-docker compose exec api alembic upgrade head
+cp .env.example .env          # POSTGRES_PASSWORD, ARCHLINK_API_KEY, SESSION_SECRET, URLs, Google…
+docker compose up -d --build
+scripts/smoke.sh              # optional: end-to-end check (needs ARCHLINK_API_KEY in the env)
 ```
 
 Put Caddy or nginx in front for TLS, set `TRUST_PROXY_HEADERS=true` so rate limiting sees real client IPs,

@@ -25,9 +25,10 @@ import {
   SegmentedControl,
   StatusPill,
 } from "@/components/ui";
+import { errorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import type { ShortLinkItem } from "@/lib/mock-data";
-import { actions, activeProfile, state } from "@/lib/store";
+import { actions, activeProfile, shortUrlOf, state } from "@/lib/store";
 import { pushToast } from "@/lib/toast";
 
 // Server-side total from the mock API (the list holds the first page only).
@@ -82,7 +83,7 @@ export function LinksScreen(props: LinksScreenProps) {
 
   const handleCopy = (item: ShortLinkItem, e?: MouseEvent) => {
     e?.stopPropagation();
-    void navigator.clipboard?.writeText(`https://${host()}/${item.code}`);
+    void navigator.clipboard?.writeText(shortUrlOf(item.code));
     setCopiedId(item.id);
     pushToast(`Copied ${host()}/${item.code} to clipboard`, "success");
     setTimeout(() => setCopiedId(null), 1500);
@@ -446,8 +447,10 @@ export function LinksScreen(props: LinksScreenProps) {
         onConfirm={() => {
           const target = deleteTarget();
           if (target) {
-            actions.deleteLink(target.id);
-            pushToast(`Deleted ${host()}/${target.code}`, "info");
+            actions
+              .deleteLinkAsync(target.code)
+              .then(() => pushToast(`Deleted ${host()}/${target.code}`, "info"))
+              .catch((err) => pushToast(errorMessage(err), "error"));
           }
         }}
         title="Delete short link?"

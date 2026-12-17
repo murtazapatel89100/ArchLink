@@ -2,10 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-/**
- * Tiny external store persisted to localStorage. Used for the mocked data: there is no API yet, so
- * whatever you create in the browser survives a reload on that device.
- */
+/** Tiny external store persisted to localStorage, for per-device UI preferences. */
 export function createPersistedStore<T>(key: string, initial: T) {
   let state = initial;
   let hydrated = false;

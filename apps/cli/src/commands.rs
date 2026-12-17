@@ -415,6 +415,7 @@ async fn list(ctx: &Ctx, args: ListArgs) -> Result<()> {
         q: args.search.clone(),
         include_expired: args.active.then_some(false),
         owner: None,
+        include_sparkline: None,
     };
     let mut page = client.list_links(&params).await?;
     let mut items = std::mem::take(&mut page.items);

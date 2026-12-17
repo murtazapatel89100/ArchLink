@@ -83,4 +83,5 @@ fn rust_types_match_the_api_schema() {
     check::<AuthInfo>(&spec, "AuthInfo");
     check::<SessionToken>(&spec, "AuthTokenResponse");
     check::<Health>(&spec, "Health");
+    check::<StatsOverview>(&spec, "StatsOverview");
 }

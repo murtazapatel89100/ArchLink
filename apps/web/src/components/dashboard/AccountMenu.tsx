@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, ChevronDown, LogOut, Settings } from "@/components/icons";
 import { signOut } from "@/lib/auth";
+import { resetClientData, useProfile } from "@/lib/client-data";
 import { cn } from "@/lib/cn";
-import { MOCK_USER } from "@/lib/mock-data";
 
 const ITEM_CLASS =
   "flex w-full items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-[13px] transition-colors cursor-pointer";
@@ -13,6 +13,7 @@ const ITEM_CLASS =
 export function AccountMenu() {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const user = useProfile().data;
 
   // Close on outside click and Escape.
   useEffect(() => {
@@ -42,7 +43,17 @@ export function AccountMenu() {
         className="flex items-center gap-1.5 rounded-[8px] p-1 hover:bg-app-surface-secondary transition-colors cursor-pointer"
       >
         <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-app-border bg-app-surface-secondary font-mono text-[11px] font-semibold text-accent">
-          {MOCK_USER.initials}
+          {user?.avatarUrl ? (
+            // biome-ignore lint/performance/noImgElement: tiny remote avatar, no optimisation needed
+            <img
+              src={user.avatarUrl}
+              alt=""
+              referrerPolicy="no-referrer"
+              className="h-full w-full rounded-full object-cover"
+            />
+          ) : (
+            (user?.initials ?? "")
+          )}
         </span>
         <ChevronDown
           size={14}
@@ -61,10 +72,10 @@ export function AccountMenu() {
         >
           <div className="px-2.5 py-2">
             <div className="text-[13px] font-medium text-text-primary truncate">
-              {MOCK_USER.name}
+              {user?.name ?? "…"}
             </div>
             <div className="font-mono text-[11px] text-text-secondary truncate">
-              {MOCK_USER.email}
+              {user?.email}
             </div>
           </div>
           <div className="my-1 h-px bg-app-border" />
@@ -93,7 +104,7 @@ export function AccountMenu() {
             Docs
           </Link>
           <div className="my-1 h-px bg-app-border" />
-          <form action={signOut}>
+          <form action={signOut} onSubmit={resetClientData}>
             <button
               type="submit"
               role="menuitem"

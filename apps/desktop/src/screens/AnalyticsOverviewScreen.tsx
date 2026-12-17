@@ -1,10 +1,12 @@
 import { useNavigate } from "@solidjs/router";
-import { createSignal, For } from "solid-js";
+import { createEffect, createSignal, For, Show } from "solid-js";
 import { ClicksAreaChart, Sparkline } from "@/components/charts";
 import { ArrowUpRight, TrendingUp } from "@/components/icons";
 import { DomainBadge, FlagIcon, SegmentedControl, StatusPill } from "@/components/ui";
+import { errorMessage, live } from "@/lib/api";
 import { GLOBAL_DAILY_CLICKS } from "@/lib/mock-data";
-import { activeProfile, state } from "@/lib/store";
+import { actions, activeProfile, state } from "@/lib/store";
+import { pushToast } from "@/lib/toast";
 
 type Range = "7d" | "30d" | "90d";
 
@@ -15,7 +17,18 @@ export function AnalyticsOverviewScreen() {
   const host = () => activeProfile().host;
   const totalClicks = () => state.links.reduce((sum, l) => sum + l.clicks, 0);
   const topFive = () => [...state.links].sort((a, b) => b.clicks - a.clicks).slice(0, 5);
-  const series = () => (range() === "7d" ? GLOBAL_DAILY_CLICKS.slice(-7) : GLOBAL_DAILY_CLICKS);
+  const series = () => {
+    if (live()) return state.overview?.series ?? [];
+    return range() === "7d" ? GLOBAL_DAILY_CLICKS.slice(-7) : GLOBAL_DAILY_CLICKS;
+  };
+
+  // Live: the overview endpoint returns the selected window.
+  createEffect(range, (r) => {
+    if (!live()) return;
+    actions
+      .refreshOverview(Number.parseInt(r, 10))
+      .catch((err) => pushToast(errorMessage(err), "error"));
+  });
 
   return (
     <div class="flex flex-col min-h-full">
@@ -37,52 +50,60 @@ export function AnalyticsOverviewScreen() {
 
       <div class="w-full max-w-[1200px] mx-auto p-6 space-y-5">
         {/* Top summary cards */}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
-            <div class="flex items-center justify-between">
-              <span class="text-[12px] font-medium text-text-secondary">
-                Total clicks (all links)
-              </span>
-              <span class="inline-flex items-center gap-1 rounded-full bg-success/12 px-2 py-0.5 font-mono text-[11px] text-success">
-                <TrendingUp size={11} /> +21.8%
-              </span>
+        <Show when={!live()} fallback={<LiveSummary range={range()} />}>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
+              <div class="flex items-center justify-between">
+                <span class="text-[12px] font-medium text-text-secondary">
+                  Total clicks (all links)
+                </span>
+                <span class="inline-flex items-center gap-1 rounded-full bg-success/12 px-2 py-0.5 font-mono text-[11px] text-success">
+                  <TrendingUp size={11} /> +21.8%
+                </span>
+              </div>
+              <div class="mt-2 font-mono text-[30px] leading-tight font-semibold text-text-primary tabular-nums">
+                {totalClicks().toLocaleString()}
+              </div>
+              <div class="mt-1 text-[11px] text-text-secondary">Across 137 short links</div>
             </div>
-            <div class="mt-2 font-mono text-[30px] leading-tight font-semibold text-text-primary tabular-nums">
-              {totalClicks().toLocaleString()}
-            </div>
-            <div class="mt-1 text-[11px] text-text-secondary">Across 137 short links</div>
-          </div>
 
-          <div class="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
-            <div class="text-[12px] font-medium text-text-secondary">Links created this month</div>
-            <div class="mt-2 font-mono text-[30px] leading-tight font-semibold text-text-primary tabular-nums">
-              28
+            <div class="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
+              <div class="text-[12px] font-medium text-text-secondary">
+                Links created this month
+              </div>
+              <div class="mt-2 font-mono text-[30px] leading-tight font-semibold text-text-primary tabular-nums">
+                28
+              </div>
+              <div class="mt-1 text-[11px] text-text-secondary">
+                19 generated · 9 custom aliases
+              </div>
             </div>
-            <div class="mt-1 text-[11px] text-text-secondary">19 generated · 9 custom aliases</div>
-          </div>
 
-          <div class="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
-            <div class="text-[12px] font-medium text-text-secondary">Top country</div>
-            <div class="mt-2.5 flex items-center gap-2.5">
-              <FlagIcon code="IN" />
-              <span class="text-[20px] font-semibold text-text-primary">India</span>
+            <div class="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
+              <div class="text-[12px] font-medium text-text-secondary">Top country</div>
+              <div class="mt-2.5 flex items-center gap-2.5">
+                <FlagIcon code="IN" />
+                <span class="text-[20px] font-semibold text-text-primary">India</span>
+              </div>
+              <div class="mt-2 font-mono text-[11px] text-text-secondary tabular-nums">
+                1,014 clicks (32.9%)
+              </div>
             </div>
-            <div class="mt-2 font-mono text-[11px] text-text-secondary tabular-nums">
-              1,014 clicks (32.9%)
-            </div>
-          </div>
 
-          <div class="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
-            <div class="text-[12px] font-medium text-text-secondary">Top referrer</div>
-            <div class="mt-2.5 flex items-center gap-2">
-              <DomainBadge domain="github.com" />
-              <span class="font-mono text-[17px] font-semibold text-text-primary">github.com</span>
-            </div>
-            <div class="mt-2 font-mono text-[11px] text-text-secondary tabular-nums">
-              821 clicks (26.6%)
+            <div class="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
+              <div class="text-[12px] font-medium text-text-secondary">Top referrer</div>
+              <div class="mt-2.5 flex items-center gap-2">
+                <DomainBadge domain="github.com" />
+                <span class="font-mono text-[17px] font-semibold text-text-primary">
+                  github.com
+                </span>
+              </div>
+              <div class="mt-2 font-mono text-[11px] text-text-secondary tabular-nums">
+                821 clicks (26.6%)
+              </div>
             </div>
           </div>
-        </div>
+        </Show>
 
         {/* Global clicks-per-day chart */}
         <div class="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
@@ -93,7 +114,9 @@ export function AnalyticsOverviewScreen() {
                 Aggregate redirect throughput on {host()}
               </p>
             </div>
-            <span class="font-mono text-[12px] text-text-secondary">p99 redirect: 4.2ms</span>
+            <Show when={!live()}>
+              <span class="font-mono text-[12px] text-text-secondary">p99 redirect: 4.2ms</span>
+            </Show>
           </div>
           <ClicksAreaChart points={series()} height={235} />
         </div>
@@ -165,6 +188,49 @@ export function AnalyticsOverviewScreen() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Summary cards from the real overview endpoint and the loaded links. */
+function LiveSummary(props: { range: Range }) {
+  const activeLinks = () => state.links.filter((l) => l.status !== "expired").length;
+  const customAliases = () => state.links.filter((l) => l.isCustomAlias).length;
+  const cards = () => [
+    {
+      label: "Total clicks (all links)",
+      value: state.overview?.totalClicks ?? 0,
+      hint: `Across ${state.overview?.links ?? state.links.length} short links`,
+    },
+    {
+      label: `Clicks in the last ${props.range}`,
+      value: state.overview?.clicksInRange ?? 0,
+      hint: `${state.overview?.series.length ?? 0} days of data`,
+    },
+    {
+      label: "Active links",
+      value: activeLinks(),
+      hint: `${state.links.length - activeLinks()} expired`,
+    },
+    {
+      label: "Custom aliases",
+      value: customAliases(),
+      hint: `${state.links.length - customAliases()} generated codes`,
+    },
+  ];
+  return (
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <For each={cards()}>
+        {(card) => (
+          <div class="rounded-[12px] border border-app-border bg-app-surface p-5 arch-card-hover">
+            <div class="text-[12px] font-medium text-text-secondary">{card.label}</div>
+            <div class="mt-2 font-mono text-[30px] leading-tight font-semibold text-text-primary tabular-nums">
+              {card.value.toLocaleString()}
+            </div>
+            <div class="mt-1 text-[11px] text-text-secondary">{card.hint}</div>
+          </div>
+        )}
+      </For>
     </div>
   );
 }

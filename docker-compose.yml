@@ -1,0 +1,62 @@
+# Self-host ArchLink: Postgres + API + web.
+#   cp .env.example .env   # fill in the secrets
+#   docker compose up -d --build
+# API: http://localhost:8000 (short links + /docs) · Web: http://localhost:3000
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: archlink
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: archlink
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U archlink"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./apps/api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ARCHLINK_API_KEY: ${ARCHLINK_API_KEY:?set ARCHLINK_API_KEY in .env}
+      DATABASE_URL: postgresql+psycopg://archlink:${POSTGRES_PASSWORD}@postgres:5432/archlink
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      CORS_ORIGINS: ${APP_URL:-http://localhost:3000}
+      ROOT_REDIRECT_URL: ${APP_URL:-http://localhost:3000}
+      AUTH_REDIRECT_URIS: ${APP_URL:-http://localhost:3000}/auth/callback
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      AUTH_ALLOW_ANY_EMAIL: ${AUTH_ALLOW_ANY_EMAIL:-false}
+      AUTH_ALLOWED_EMAILS: ${AUTH_ALLOWED_EMAILS:-}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      AUTH_DEV_LOGIN: ${AUTH_DEV_LOGIN:-false}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      ARCHLINK_API_URL: http://api:8000
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+
+volumes:
+  pgdata:

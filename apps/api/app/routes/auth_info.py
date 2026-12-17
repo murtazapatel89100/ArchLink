@@ -14,6 +14,7 @@ def features_for(settings: SettingsDep) -> Features:
         google=settings.google_enabled,
         guest_links=settings.guest_links_enabled,
         dev_login=settings.dev_login_enabled,
+        public_base_url=settings.public_base_url,
     )
 
 

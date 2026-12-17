@@ -54,6 +54,10 @@ class LinkOut(BaseModel):
     is_expired: bool
     click_count: int
     owner: OwnerOut | None
+    sparkline: list[int] | None = Field(
+        default=None,
+        description="Clicks per day for the last 14 days (only with include_sparkline)",
+    )
 
 
 class GuestLinkOut(BaseModel):
@@ -153,6 +157,7 @@ class Features(BaseModel):
     google: bool
     guest_links: bool
     dev_login: bool
+    public_base_url: str = Field(description="Base URL that short links are served from")
 
 
 class AuthInfo(BaseModel):
@@ -180,3 +185,21 @@ class Health(BaseModel):
     status: Literal["ok", "degraded"]
     version: str
     database: Literal["ok", "error"]
+
+
+class TopLink(BaseModel):
+    code: str
+    short_url: str
+    target_url: str
+    clicks: int
+
+
+class StatsOverview(BaseModel):
+    """Totals across every link the caller can see."""
+
+    links: int
+    total_clicks: int
+    clicks_in_range: int
+    range: StatsRange
+    clicks_per_day: list[DayClicks]
+    top_links: list[TopLink]

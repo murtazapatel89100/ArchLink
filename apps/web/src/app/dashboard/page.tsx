@@ -28,17 +28,18 @@ import {
   SegmentedControl,
   StatusPill,
 } from "@/components/ui";
+import { deleteLink } from "@/lib/actions";
+import { linksCache, useLinks } from "@/lib/client-data";
 import { cn } from "@/lib/cn";
-import type { ShortLinkItem } from "@/lib/mock-data";
-import { site } from "@/lib/site";
-import { actions, useLinks } from "@/lib/store";
 import { pushToast } from "@/lib/toast";
+import type { ShortLinkItem } from "@/lib/view";
 
 type Filter = "all" | "active" | "expired";
 
 export default function LinksPage() {
   const router = useRouter();
-  const links = useLinks();
+  const linksState = useLinks();
+  const links = linksState.data ?? [];
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -46,8 +47,7 @@ export default function LinksPage() {
   const [qrModalLink, setQrModalLink] = useState<ShortLinkItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ShortLinkItem | null>(null);
   const [pageSize, setPageSize] = useState(20);
-
-  const host = site.shortHost;
+  const [page, setPage] = useState(0);
   const q = search.trim().toLowerCase();
   const filtered = links.filter((item) => {
     if (filter === "active" && item.status === "expired") return false;
@@ -58,7 +58,9 @@ export default function LinksPage() {
       item.targetUrl.toLowerCase().includes(q)
     );
   });
-  const visible = filtered.slice(0, pageSize);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const current = Math.min(page, pageCount - 1);
+  const visible = filtered.slice(current * pageSize, (current + 1) * pageSize);
   const counts = {
     all: links.length,
     active: links.filter((l) => l.status !== "expired").length,
@@ -76,9 +78,9 @@ export default function LinksPage() {
 
   const handleCopy = (item: ShortLinkItem, e?: MouseEvent) => {
     e?.stopPropagation();
-    void navigator.clipboard?.writeText(`https://${host}/${item.code}`);
+    void navigator.clipboard?.writeText(item.shortUrl);
     setCopiedId(item.id);
-    pushToast(`Copied ${host}/${item.code} to clipboard`, "success");
+    pushToast(`Copied ${item.shortDisplay} to clipboard`, "success");
     setTimeout(() => setCopiedId(null), 1500);
   };
 
@@ -118,7 +120,10 @@ export default function LinksPage() {
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.currentTarget.value)}
+              onChange={(e) => {
+                setSearch(e.currentTarget.value);
+                setPage(0);
+              }}
               placeholder="Filter by code or URL…"
               aria-label="Filter links by code or URL"
               className="h-9 w-full rounded-[8px] border border-app-border bg-app-surface pl-9 pr-3 text-[13px] text-text-primary placeholder:text-text-secondary focus:border-accent focus:outline-none transition-colors"
@@ -128,7 +133,10 @@ export default function LinksPage() {
           <SegmentedControl<Filter>
             size="sm"
             value={filter}
-            onChange={setFilter}
+            onChange={(next) => {
+              setFilter(next);
+              setPage(0);
+            }}
             options={[
               { value: "all", label: "All", count: counts.all },
               { value: "active", label: "Active", count: counts.active },
@@ -137,7 +145,28 @@ export default function LinksPage() {
           />
         </div>
 
-        {links.length === 0 ? (
+        {linksState.error && !linksState.data ? (
+          <div
+            role="alert"
+            className="flex flex-col items-center gap-3 rounded-[12px] border border-app-border bg-app-surface px-6 py-12 text-center text-[13px] text-text-secondary"
+          >
+            <p>Couldn't load your links: {linksState.error.detail}</p>
+            <button
+              type="button"
+              onClick={() => void linksCache.refresh()}
+              className={buttonClasses("secondary", "sm")}
+            >
+              Try again
+            </button>
+          </div>
+        ) : !linksState.data ? (
+          <div
+            aria-busy="true"
+            className="rounded-[12px] border border-app-border bg-app-surface px-6 py-16 text-center text-[13px] text-text-secondary"
+          >
+            Loading links…
+          </div>
+        ) : links.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-[12px] border border-app-border bg-app-surface px-6 py-16 text-center">
             <div className="relative mb-5 flex h-16 w-16 items-center justify-center rounded-[16px] border border-app-border bg-app-surface-secondary">
               <div
@@ -239,7 +268,7 @@ export default function LinksPage() {
                             </span>
                             <button
                               type="button"
-                              aria-label={`Copy ${host}/${item.code}`}
+                              aria-label={`Copy ${item.shortDisplay}`}
                               title="Copy short URL"
                               onClick={(e) => handleCopy(item, e)}
                               className="inline-flex h-6 w-6 items-center justify-center rounded-[6px] text-text-secondary hover:bg-app-surface-secondary hover:text-text-primary transition-colors cursor-pointer"
@@ -352,8 +381,9 @@ export default function LinksPage() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-app-border bg-app-bg/30 px-4 py-2.5 text-[12px] text-text-secondary">
               <div className="flex items-center gap-3">
                 <span className="font-mono tabular-nums">
-                  {filtered.length === 0 ? 0 : 1}–
-                  {Math.min(pageSize, filtered.length)} of {filtered.length}
+                  {filtered.length === 0 ? 0 : current * pageSize + 1}–
+                  {Math.min((current + 1) * pageSize, filtered.length)} of{" "}
+                  {filtered.length}
                 </span>
                 {selectedIds.size > 0 && (
                   <span className="rounded-full bg-accent/12 px-2 py-0.5 text-[11px] font-medium text-accent">
@@ -367,7 +397,10 @@ export default function LinksPage() {
                   <span>Rows</span>
                   <select
                     value={pageSize}
-                    onChange={(e) => setPageSize(Number(e.currentTarget.value))}
+                    onChange={(e) => {
+                      setPageSize(Number(e.currentTarget.value));
+                      setPage(0);
+                    }}
                     className="rounded-[6px] border border-app-border bg-app-surface px-2 py-1 font-mono text-[12px] text-text-primary focus:border-accent focus:outline-none"
                   >
                     <option value={20}>20</option>
@@ -376,13 +409,19 @@ export default function LinksPage() {
                   </select>
                 </label>
                 <div className="flex items-center gap-1">
-                  <IconButton size="sm" label="Previous page" disabled>
+                  <IconButton
+                    size="sm"
+                    label="Previous page"
+                    disabled={current === 0}
+                    onClick={() => setPage(current - 1)}
+                  >
                     <ChevronLeft size={15} strokeWidth={1.5} />
                   </IconButton>
                   <IconButton
                     size="sm"
                     label="Next page"
-                    disabled={filtered.length <= pageSize}
+                    disabled={current >= pageCount - 1}
+                    onClick={() => setPage(current + 1)}
                   >
                     <ChevronRight size={15} strokeWidth={1.5} />
                   </IconButton>
@@ -402,7 +441,7 @@ export default function LinksPage() {
       >
         {qrModalLink && (
           <QrCodeCard
-            shortUrl={`${host}/${qrModalLink.code}`}
+            shortUrl={qrModalLink.shortUrl}
             onCopy={() => handleCopy(qrModalLink)}
             onOpen={() => openTarget(qrModalLink.targetUrl)}
           />
@@ -412,16 +451,21 @@ export default function LinksPage() {
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
-        onConfirm={() => {
-          if (deleteTarget) {
-            actions.deleteLink(deleteTarget.id);
-            pushToast(`Deleted ${host}/${deleteTarget.code}`, "info");
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          const target = deleteTarget;
+          const res = await deleteLink(target.code);
+          if (res.ok) {
+            linksCache.remove(target.code);
+            pushToast(`Deleted ${target.shortDisplay}`, "info");
+          } else {
+            pushToast(`Couldn't delete: ${res.error.detail}`, "error");
           }
         }}
         title="Delete short link?"
         description={
           deleteTarget
-            ? `Visitors to ${host}/${deleteTarget.code} will immediately receive a 404 page and ${deleteTarget.clicks.toLocaleString()} historical click events will be removed.`
+            ? `Visitors to ${deleteTarget.shortDisplay} will immediately receive a 404 page and ${deleteTarget.clicks.toLocaleString()} historical click events will be removed.`
             : ""
         }
         confirmLabel="Delete link"
