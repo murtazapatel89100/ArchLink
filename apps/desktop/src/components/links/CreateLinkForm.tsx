@@ -21,8 +21,7 @@ type ExpiryOption = "never" | "1d" | "7d" | "30d" | "custom";
 export type SimulatedCreateError = "none" | "409" | "429";
 
 type AliasState =
-  | { status: "empty" }
-  | { status: "reserved" | "taken" | "invalid" | "available"; message: string };
+  { status: "empty" } | { status: "reserved" | "taken" | "invalid" | "available"; message: string };
 
 const URL_PATTERN = /^https?:\/\/[^\s/$.?#].[^\s]*$/i;
 

@@ -110,8 +110,7 @@ export interface ActionError {
 }
 
 export type Result<T> =
-  | { ok: true; data: T }
-  | { ok: false; error: ActionError };
+  { ok: true; data: T } | { ok: false; error: ActionError };
 
 /** Words the API refuses as aliases (keep in sync with apps/api/app/services/shortcode.py). */
 export const RESERVED_WORDS = new Set([
