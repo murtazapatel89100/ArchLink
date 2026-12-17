@@ -25,3 +25,4 @@ Short documents recording *why* a significant decision was made. Format: [MADR](
 | [0014](0014-solidjs-desktop.md) | SolidJS for the desktop UI; share design tokens, not components | Accepted |
 | [0015](0015-storybook.md) | Storybook for desktop UI components | Accepted |
 | [0016](0016-single-version-release-please.md) | One repository version, released by release-please | Accepted |
+| [0017](0017-guest-links.md) | Guest links without sign-in | Accepted |

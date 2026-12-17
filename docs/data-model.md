@@ -36,6 +36,7 @@ the schema is the same for every deployment.
 | `code` | varchar(32) | **UNIQUE**, NOT NULL | generated base62 or custom alias |
 | `target_url` | varchar(2048) | NOT NULL | |
 | `is_custom` | boolean | NOT NULL, default false | |
+| `is_guest` | boolean | NOT NULL, default false | created without sign-in ([ADR-0017](adr/0017-guest-links.md)) |
 | `owner_id` | uuid | FK → `users.id` ON DELETE SET NULL, NULL | null = admin-owned |
 | `created_at` | timestamptz | NOT NULL, default now (UTC) | |
 | `expires_at` | timestamptz | NULL | |
