@@ -1,18 +1,12 @@
-from importlib.metadata import PackageNotFoundError, version
-
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app import __version__ as VERSION
 from app.db import SessionDep
 from app.schemas import Health
 
 router = APIRouter(tags=["health"])
-
-try:
-    VERSION = version("archlink-api")
-except PackageNotFoundError:  # running from a source checkout
-    VERSION = "0.1.0"
 
 
 @router.get("/health", response_model=Health, responses={503: {"model": Health}})
