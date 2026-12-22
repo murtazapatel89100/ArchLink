@@ -6,7 +6,7 @@ import secrets
 ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 ALIAS_RE = re.compile(r"^[A-Za-z0-9_-]{3,32}$")
 
-# Paths the API (or a self-hosted dashboard on the same host) needs at the root.
+# Paths the API, or the web app when it shares the host (apps/web/src/proxy.ts), needs at the root.
 RESERVED = frozenset(
     {
         "api",
@@ -24,6 +24,7 @@ RESERVED = frozenset(
         "auth",
         "guest",
         "dashboard",
+        "_next",
     }
 )
 

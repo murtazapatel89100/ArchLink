@@ -64,7 +64,7 @@ export function useProfile() {
 }
 
 /**
- * Host short links are served from, e.g. "l.murtazapatel.dev"; empty until loaded. Taken from the
+ * Host short links are served from, e.g. "archlink.murtazapatel.dev"; empty until loaded. Taken from the
  * user's links when there are any (the API builds those from PUBLIC_BASE_URL), otherwise from
  * ARCHLINK_API_URL, which can differ behind a private network (e.g. docker-compose's http://api:8000).
  */

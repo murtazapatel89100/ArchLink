@@ -20,7 +20,7 @@ function safeNext(value: FormDataEntryValue | null) {
 export async function startSignIn(formData: FormData) {
   const features = await unwrap(publicApi().GET("/api/v1/auth/features"));
   if (!features.ok) redirect("/login?error=unreachable");
-  const { google, dev_login } = features.data;
+  const { google, dev_login, public_base_url } = features.data;
   if (!google && !dev_login) redirect("/login?error=not_configured");
 
   const verifier = base64url(randomBytes(48));
@@ -33,7 +33,10 @@ export async function startSignIn(formData: FormData) {
   pkce.next = safeNext(formData.get("next"));
   await pkce.save();
 
-  const url = new URL(`${apiUrl()}/api/v1/auth/google/start`);
+  // The browser goes to the API's public address (ARCHLINK_API_URL may be private).
+  const url = new URL(
+    `${public_base_url || apiUrl()}/api/v1/auth/google/start`,
+  );
   url.searchParams.set("redirect_uri", `${appUrl()}/auth/callback`);
   url.searchParams.set("code_challenge", challenge);
   url.searchParams.set("code_challenge_method", "S256");

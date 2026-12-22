@@ -5,7 +5,7 @@ description: The ArchLink REST API — authentication, endpoints, schemas and er
 
 The ArchLink API is what the web app, desktop app and CLI use. You can call it directly with an [API token](/docs/api-tokens).
 
-**Base URL:** `https://l.murtazapatel.dev` for the hosted service, or your `PUBLIC_BASE_URL` when [self-hosting](/docs/self-hosting). Management endpoints live under `/api/v1`; short links redirect from the root (`/{code}`). Interactive docs are served at `/docs` on the API host.
+**Base URL:** `https://archlink.murtazapatel.dev` for the hosted service, or your `PUBLIC_BASE_URL` when [self-hosting](/docs/self-hosting). Management endpoints live under `/api/v1`; short links redirect from the root (`/{code}`). Interactive API docs (Swagger) are served at `/docs` on the API server itself; on the hosted service `/docs` is this documentation.
 
 ## Authentication
 
@@ -48,7 +48,7 @@ API tokens are limited to their [scopes](/docs/api-tokens#scopes). A missing or 
 ```json
 {
   "code": "aB3xY9k",
-  "short_url": "https://l.murtazapatel.dev/aB3xY9k",
+  "short_url": "https://archlink.murtazapatel.dev/aB3xY9k",
   "target_url": "https://example.com/some/very/long/path",
   "is_custom": false,
   "created_at": "2026-12-02T18:10:00Z",
@@ -99,7 +99,7 @@ Creating links is limited per credential (20 per minute by default). Responses i
 
 ```bash title="Create, list and read stats"
 export ARCHLINK_TOKEN=alk_xxx
-API=https://l.murtazapatel.dev/api/v1
+API=https://archlink.murtazapatel.dev/api/v1
 
 curl -X POST $API/links -H "Authorization: Bearer $ARCHLINK_TOKEN" \
   -H "Content-Type: application/json" -d '{"url":"https://example.com/long","alias":"promo"}'

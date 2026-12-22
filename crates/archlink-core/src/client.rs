@@ -41,7 +41,7 @@ struct ErrorBody {
 }
 
 impl Client {
-    /// Client for the server at `base_url` (e.g. `https://l.murtazapatel.dev`).
+    /// Client for the server at `base_url` (e.g. `https://archlink.murtazapatel.dev`).
     pub fn new(base_url: &str) -> Result<Self> {
         let mut base = Url::parse(base_url.trim())?;
         if !matches!(base.scheme(), "http" | "https") {

@@ -28,7 +28,7 @@ archlink login --google --no-browser    # over SSH: prints a URL, you paste back
 archlink login --token                  # paste an API token
 ```
 
-Use `--server URL` to point at a self-hosted server (the default is `https://l.murtazapatel.dev`). Credentials are stored in your OS keychain. For CI, skip `login` and set `ARCHLINK_TOKEN` instead — nothing is written to disk.
+Use `--server URL` to point at a self-hosted server (the default is `https://archlink.murtazapatel.dev`). Credentials are stored in your OS keychain. For CI, skip `login` and set `ARCHLINK_TOKEN` instead — nothing is written to disk.
 
 ## Commands
 
@@ -81,7 +81,7 @@ Profiles live in `~/.config/archlink/config.toml` on Linux (`~/Library/Applicati
 active_profile = "hosted"
 
 [profiles.hosted]
-server = "https://l.murtazapatel.dev"
+server = "https://archlink.murtazapatel.dev"
 
 [profiles.home]
 server = "https://go.example.com"

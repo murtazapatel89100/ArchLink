@@ -26,7 +26,7 @@ Google Cloud Console → *APIs & Services*:
 - [ ] **OAuth consent screen:** app name *ArchLink*, support email, scopes `openid email profile`.
       Publish it (or keep *Testing* and add test users).
 - [ ] **Credentials → Create OAuth client ID → Web application.**
-      Authorized redirect URI: `https://l.murtazapatel.dev/api/v1/auth/google/callback`
+      Authorized redirect URI: `https://archlink.murtazapatel.dev/api/v1/auth/google/callback`
       (plus `http://localhost:8000/api/v1/auth/google/callback` for local testing).
 - [ ] Give me / set on the API: **`GOOGLE_CLIENT_ID`** and **`GOOGLE_CLIENT_SECRET`**.
 
@@ -51,11 +51,12 @@ Web, desktop and CLI all sign in through the API, so this is the only client nee
   |---|---|
   | `ARCHLINK_API_KEY` | generate: `python -c "import secrets; print(secrets.token_urlsafe(40))"` — keep it secret |
   | `DATABASE_URL` | from the step above |
-  | `PUBLIC_BASE_URL` | `https://l.murtazapatel.dev` |
+  | `PUBLIC_BASE_URL` | `https://archlink.murtazapatel.dev` |
   | `ENVIRONMENT` | `production` |
   | `RUN_MIGRATIONS_ON_STARTUP` | `true` |
   | `CORS_ORIGINS` | `https://archlink.murtazapatel.dev` |
   | `ROOT_REDIRECT_URL` | `https://archlink.murtazapatel.dev` |
+  | `TRUST_PROXY_HEADERS` | `true` (requests arrive through Vercel) |
   | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | from section 2 |
   | `AUTH_ALLOW_ANY_EMAIL` or `AUTH_ALLOWED_*`, `ADMIN_EMAILS` | from section 3 |
   | `AUTH_REDIRECT_URIS` | `https://archlink.murtazapatel.dev/auth/callback` |
@@ -66,13 +67,15 @@ Web, desktop and CLI all sign in through the API, so this is the only client nee
 ## 5. Hosting the web app (Vercel)
 
 - [ ] Import the repo on Vercel with **Root Directory = `apps/web`**.
-- [ ] Env vars: `ARCHLINK_API_URL=https://l.murtazapatel.dev`, `APP_URL=https://archlink.murtazapatel.dev`,
-      `SESSION_SECRET` (generate: `openssl rand -base64 48`).
+- [ ] Env vars: `ARCHLINK_API_URL=` the FastAPI Cloud app's own URL (e.g. `https://archlink-api.fastapicloud.dev`),
+      `APP_URL=https://archlink.murtazapatel.dev`, `SESSION_SECRET` (all in `.env.prod`).
+      The web app forwards `/api/*` and short codes to that URL, so everything is served from
+      `archlink.murtazapatel.dev`.
 
 ## 6. DNS for murtazapatel.dev
 
-- [ ] `l.murtazapatel.dev` → the FastAPI Cloud app (short links + API).
-- [ ] `archlink.murtazapatel.dev` → Vercel (web app + docs).
+- [ ] `archlink.murtazapatel.dev` → Vercel (web app, docs, and, forwarded to FastAPI Cloud, the API and
+      short links). The API keeps its FastAPI Cloud URL; no DNS record needed for it.
 
 ## 7. Email
 
