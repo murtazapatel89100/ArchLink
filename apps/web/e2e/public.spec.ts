@@ -114,3 +114,24 @@ test("dashboard requires sign-in", async ({ page }) => {
     page.getByRole("button", { name: /Continue with Google/ }),
   ).toBeVisible();
 });
+
+test("the web host serves short links and the API too", async ({ request }) => {
+  const target = `https://example.com/${unique("same-host")}`;
+  const created = await request.post("/api/v1/links/guest", {
+    data: { url: target },
+  });
+  expect(created.status()).toBe(201);
+  const { code } = await created.json();
+
+  const res = await request.get(`/${code}`, { maxRedirects: 0 });
+  expect(res.status()).toBe(307);
+  expect(res.headers().location).toBe(target);
+  expect(res.headers()["cache-control"]).toContain("no-store");
+
+  const missing = await request.get("/no-such-code", { maxRedirects: 0 });
+  expect(missing.status()).toBe(404);
+  expect(await missing.text()).toContain("<html");
+
+  const login = await request.get("/login", { maxRedirects: 0 });
+  expect(login.status()).toBe(200);
+});

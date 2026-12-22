@@ -17,7 +17,7 @@ export type Features = Schemas["Features"];
 export type ApiErrorBody = Schemas["ErrorResponse"];
 
 export interface ArchLinkClientOptions extends ClientOptions {
-  /** API base URL, e.g. https://l.murtazapatel.dev */
+  /** API base URL, e.g. https://archlink.murtazapatel.dev */
   baseUrl: string;
   /** Admin key, API token (alk_) or session token (als_). Omit for public endpoints. */
   credential?: string;

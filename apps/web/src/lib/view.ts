@@ -32,7 +32,7 @@ export interface ShortLinkItem {
   /** The short code is the link's identity in the UI. */
   id: string;
   code: string;
-  /** Full short URL from the API, e.g. https://l.murtazapatel.dev/promo */
+  /** Full short URL from the API, e.g. https://archlink.murtazapatel.dev/promo */
   shortUrl: string;
   /** Short URL without the scheme, for display. */
   shortDisplay: string;

@@ -37,4 +37,13 @@ curl -fsS "$WEB_URL/" | grep -q "ArchLink" && pass "web home page" || fail "web 
 curl -fsS "$WEB_URL/docs" | grep -q "Introduction" && pass "web docs" || fail "web docs"
 [ "$(curl -s -o /dev/null -w '%{http_code}' "$WEB_URL/dashboard")" = 307 ] && pass "dashboard requires sign-in" || fail "dashboard guard"
 
+
+# One host: the web app forwards /api/* and short codes to the API.
+web_code=$(curl -fsS -X POST "$WEB_URL/api/v1/links" -H "X-API-Key: $KEY" -H 'Content-Type: application/json' \
+  -d '{"url":"https://example.com/via-web"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["code"])')
+[ -n "$web_code" ] && pass "created /$web_code through the web host" || fail "create through the web host"
+read -r status location < <(curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "$WEB_URL/$web_code")
+[ "$status" = 307 ] && [ "$location" = "https://example.com/via-web" ] && pass "web host 307 → $location" || fail "web host redirect ($status $location)"
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$WEB_URL/no-such-link")" = 404 ] && pass "unknown code → web 404 page" || fail "web host 404"
+
 echo "All smoke checks passed."

@@ -15,6 +15,6 @@ files by hand. See [ADR-0005](../../docs/adr/0005-api-contract-openapi.md).
 ```ts
 import { createArchLinkClient } from "@archlink/api-client";
 
-const api = createArchLinkClient({ baseUrl: "https://l.murtazapatel.dev", credential: token });
+const api = createArchLinkClient({ baseUrl: "https://archlink.murtazapatel.dev", credential: token });
 const { data, error } = await api.GET("/api/v1/links", { params: { query: { size: 20 } } });
 ```
