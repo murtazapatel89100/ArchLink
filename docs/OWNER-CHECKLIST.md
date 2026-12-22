@@ -11,14 +11,13 @@ the things only you can provide or decide. Tick them off as you go.
       deleting their `node_modules`), `~/.cache` (browsers, yay), unused Rust toolchains, and
       Docker containers/volumes of other projects (`docker system df`).
 
-## 1. GitHub repository settings (5 minutes)
+## 1. GitHub repository settings ✅
 
-- [ ] **Settings → Actions → General → Workflow permissions:** tick **"Allow GitHub Actions to create
-      and approve pull requests"**. Without it, release-please can't open release PRs, so there's no
-      automatic changelog or releases. (My tools aren't allowed to change repo settings.)
-- [ ] **Settings → General → Pull Requests:** allow **squash merging** only, default message
-      **"Pull request title"**. The `pr-title` check then feeds the changelog directly.
-- [ ] Optional: **branch protection** on `main` requiring the `ci` checks to pass.
+- [x] **Actions may create and approve pull requests.** release-please works and opens release PRs.
+- [x] **Squash merging only**, commit title = PR title, head branches deleted after merge.
+- [ ] Optional: the **"main protection"** ruleset (squash only, 1 approving review, no deletions or
+      force pushes; admins bypass) exists but is **disabled**. Enable it under Settings → Rules if you
+      want it enforced. It doesn't require the `ci` checks; add them there if you want that too.
 
 ## 2. Google sign-in (one OAuth client for everything)
 
