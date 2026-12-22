@@ -47,10 +47,10 @@ Web, desktop and CLI all sign in through the API, so this is the only client nee
       Google secret stored as secrets).
 - [x] **Country stats:** visitors come through Vercel, whose `x-vercel-ip-country` header the web app
       forwards and the API reads by default (`GEO_COUNTRY_HEADERS`).
-- [ ] **Automatic deploys from GitHub:** CI deploys the API on pushes to `main` once the API tests
-      and the stack smoke test pass, but needs a deploy token stored in the repo's secrets. Run once:
-      `cd apps/api && uv run fastapi cloud setup-ci --secrets-only` (answer *Yes*; it sets
-      `FASTAPI_CLOUD_TOKEN` and `FASTAPI_CLOUD_APP_ID`). Until then the deploy job skips with a warning.
+- [x] **Automatic deploys from GitHub:** CI deploys the API on pushes to `main` once the API tests and
+      the stack smoke test pass (`FASTAPI_CLOUD_TOKEN`, `FASTAPI_CLOUD_APP_ID` in the repo's secrets).
+      The deploy token expires on **2027-12-22**; re-run `cd apps/api && uv run fastapi cloud setup-ci --secrets-only`
+      before then.
 
 ## 5. Hosting the web app (Vercel)
 
