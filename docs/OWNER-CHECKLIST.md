@@ -19,16 +19,15 @@ the things only you can provide or decide. Tick them off as you go.
       force pushes; admins bypass) exists but is **disabled**. Enable it under Settings → Rules if you
       want it enforced. It doesn't require the `ci` checks; add them there if you want that too.
 
-## 2. Google sign-in (one OAuth client for everything)
+## 2. Google sign-in ✅
 
-Google Cloud Console → *APIs & Services*:
-
-- [ ] **OAuth consent screen:** app name *ArchLink*, support email, scopes `openid email profile`.
-      Publish it (or keep *Testing* and add test users).
-- [ ] **Credentials → Create OAuth client ID → Web application.**
-      Authorized redirect URI: `https://archlink.murtazapatel.dev/api/v1/auth/google/callback`
-      (plus `http://localhost:8000/api/v1/auth/google/callback` for local testing).
-- [ ] Give me / set on the API: **`GOOGLE_CLIENT_ID`** and **`GOOGLE_CLIENT_SECRET`**.
+- [x] **OAuth consent screen:** branding, authorised domain `murtazapatel.dev`, scopes `openid email profile`.
+- [x] **OAuth client (Web application)** with redirect URIs
+      `https://archlink.murtazapatel.dev/api/v1/auth/google/callback` and
+      `http://localhost:8000/api/v1/auth/google/callback`.
+- [x] **`GOOGLE_CLIENT_ID`** and **`GOOGLE_CLIENT_SECRET`** are in `.env.local` and `.env.prod`. Google accepts
+      the client and the localhost redirect; the production one works once the site is deployed.
+- [ ] Publish the consent screen when going live (until then only its test users can sign in).
 
 Web, desktop and CLI all sign in through the API, so this is the only client needed (ADR-0013).
 
