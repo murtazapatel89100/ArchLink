@@ -31,42 +31,31 @@ the things only you can provide or decide. Tick them off as you go.
 
 Web, desktop and CLI all sign in through the API, so this is the only client needed (ADR-0013).
 
-## 3. Decisions
+## 3. Decisions ✅
 
-- [ ] **Who can sign in on the hosted service?** For a public SaaS set `AUTH_ALLOW_ANY_EMAIL=true`
-      (any verified Google account). For private use list `AUTH_ALLOWED_EMAILS` / `AUTH_ALLOWED_DOMAINS`
-      instead. Default is closed: nobody.
-- [ ] **Admins:** which emails get `ADMIN_EMAILS` (sees every link and user).
-- [ ] **Guest links on the hosted service:** keep them (default) or set `GUEST_LINKS_ENABLED=false`.
+- [x] **Who can sign in:** anyone with a verified Google account (`AUTH_ALLOW_ANY_EMAIL=true`).
+- [x] **Admins:** only `murtazapatel89100@gmail.com` (`ADMIN_EMAILS`).
+- [x] **Guest links:** kept (7-day links without sign-in).
 
-## 4. Hosting the API (FastAPI Cloud)
+## 4. Hosting the API (FastAPI Cloud) ✅
 
-- [ ] A **Postgres database** (e.g. Neon or Supabase) → its connection string as
-      `DATABASE_URL=postgresql+psycopg://…?sslmode=require`.
-- [ ] Log in once: `cd apps/api && uv run fastapi login`, then `uv run fastapi deploy`.
-- [ ] Set these env vars in the FastAPI Cloud dashboard:
-
-  | Variable | Value |
-  |---|---|
-  | `ARCHLINK_API_KEY` | generate: `python -c "import secrets; print(secrets.token_urlsafe(40))"` — keep it secret |
-  | `DATABASE_URL` | from the step above |
-  | `PUBLIC_BASE_URL` | `https://archlink.murtazapatel.dev` |
-  | `ENVIRONMENT` | `production` |
-  | `RUN_MIGRATIONS_ON_STARTUP` | `true` |
-  | `CORS_ORIGINS` | `https://archlink.murtazapatel.dev` |
-  | `ROOT_REDIRECT_URL` | `https://archlink.murtazapatel.dev` |
-  | `TRUST_PROXY_HEADERS` | `true` (requests arrive through Vercel) |
-  | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | from section 2 |
-  | `AUTH_ALLOW_ANY_EMAIL` or `AUTH_ALLOWED_*`, `ADMIN_EMAILS` | from section 3 |
-  | `AUTH_REDIRECT_URIS` | `https://archlink.murtazapatel.dev/auth/callback` |
-
-- [ ] Check which header FastAPI Cloud sends with the visitor's country (for country stats) and set
-      `GEO_COUNTRY_HEADERS`, or provide a MaxMind GeoLite2 file via `GEOIP_DB_PATH`.
+- [x] **Database:** Neon project *ArchLink* (`soft-meadow-45986885`), AWS us-east-1, Postgres 18,
+      pooled endpoint of the `production` branch. Migrations applied; schema matches the models.
+- [x] **App:** `archlink` on FastAPI Cloud, live at `https://archlink.fastapicloud.dev`
+      (`/health` → `database: ok`, Google sign-in on, dev sign-in off).
+- [x] **Settings:** everything the API reads is copied from `.env.prod` (admin key, database URL and
+      Google secret stored as secrets).
+- [x] **Country stats:** visitors come through Vercel, whose `x-vercel-ip-country` header the web app
+      forwards and the API reads by default (`GEO_COUNTRY_HEADERS`).
+- [x] **Automatic deploys from GitHub:** CI deploys the API on pushes to `main` once the API tests and
+      the stack smoke test pass (`FASTAPI_CLOUD_TOKEN`, `FASTAPI_CLOUD_APP_ID` in the repo's secrets).
+      The deploy token expires on **2027-12-22**; re-run `cd apps/api && uv run fastapi cloud setup-ci --secrets-only`
+      before then.
 
 ## 5. Hosting the web app (Vercel)
 
 - [ ] Import the repo on Vercel with **Root Directory = `apps/web`**.
-- [ ] Env vars: `ARCHLINK_API_URL=` the FastAPI Cloud app's own URL (e.g. `https://archlink-api.fastapicloud.dev`),
+- [ ] Env vars: `ARCHLINK_API_URL=https://archlink.fastapicloud.dev`,
       `APP_URL=https://archlink.murtazapatel.dev`, `SESSION_SECRET` (all in `.env.prod`).
       The web app forwards `/api/*` and short codes to that URL, so everything is served from
       `archlink.murtazapatel.dev`.

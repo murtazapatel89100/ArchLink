@@ -11,6 +11,7 @@ from jwt import PyJWKClient
 from limits.storage import storage_from_string
 from limits.strategies import MovingWindowRateLimiter
 
+from app import __version__
 from app.config import Settings, get_settings
 from app.db import make_engine
 from app.errors import install_error_handlers
@@ -51,7 +52,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     docs = settings.docs_enabled
     app = FastAPI(
         title="ArchLink API",
-        version="0.1.0",
+        version=__version__,
         summary="Self-hosted URL shortener with click analytics.",
         lifespan=lifespan,
         docs_url="/docs" if docs else None,

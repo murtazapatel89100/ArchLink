@@ -1,0 +1,9 @@
+# Kept out of FastAPI Cloud deploys (.env files, .venv and caches are skipped by the CLI already).
+*.db
+*.db-*
+.coverage
+htmlcov/
+.ruff_cache/
+tests/
+Dockerfile
+.dockerignore

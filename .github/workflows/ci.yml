@@ -275,3 +275,43 @@ jobs:
       - name: Logs on failure
         if: failure()
         run: docker compose logs --no-color
+
+  deploy-api:
+    name: deploy · api → FastAPI Cloud
+    needs: [changes, api, stack]
+    # Pushes to main that touch the API, once its tests and the full-stack smoke test have passed.
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.changes.outputs.api == 'true' && needs.api.result == 'success' &&
+      needs.stack.result == 'success'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-api
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      FASTAPI_CLOUD_TOKEN: ${{ secrets.FASTAPI_CLOUD_TOKEN }}
+      FASTAPI_CLOUD_APP_ID: ${{ secrets.FASTAPI_CLOUD_APP_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+      - name: Deploy
+        run: |
+          if [ -z "$FASTAPI_CLOUD_TOKEN" ] || [ -z "$FASTAPI_CLOUD_APP_ID" ]; then
+            echo "::warning::FASTAPI_CLOUD_TOKEN / FASTAPI_CLOUD_APP_ID secrets are not set; skipping deploy"
+            exit 0
+          fi
+          uv run --locked fastapi deploy
+      - name: Check the deployed API
+        if: env.FASTAPI_CLOUD_TOKEN != ''
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS https://archlink.fastapicloud.dev/health | grep -q '"database":"ok"' && exit 0
+            sleep 5
+          done
+          echo "::error::the deployed API isn't healthy"; exit 1

@@ -3,6 +3,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from sqlalchemy import inspect
 
+from app import __version__
 from app.db import make_engine
 from app.main import run_migrations
 from tests.conftest import make_settings
@@ -10,7 +11,7 @@ from tests.conftest import make_settings
 
 def test_health_and_security_headers(client: TestClient) -> None:
     r = client.get("/health")
-    assert r.json() == {"status": "ok", "version": "0.1.0", "database": "ok"}
+    assert r.json() == {"status": "ok", "version": __version__, "database": "ok"}
     assert r.headers["x-content-type-options"] == "nosniff"
 
 
