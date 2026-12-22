@@ -52,18 +52,21 @@ Web, desktop and CLI all sign in through the API, so this is the only client nee
       The deploy token expires on **2027-12-22**; re-run `cd apps/api && uv run fastapi cloud setup-ci --secrets-only`
       before then.
 
-## 5. Hosting the web app (Vercel)
+## 5. Hosting the web app (Vercel) ✅
 
-- [ ] Import the repo on Vercel with **Root Directory = `apps/web`**.
-- [ ] Env vars: `ARCHLINK_API_URL=https://archlink.fastapicloud.dev`,
-      `APP_URL=https://archlink.murtazapatel.dev`, `SESSION_SECRET` (all in `.env.prod`).
-      The web app forwards `/api/*` and short codes to that URL, so everything is served from
-      `archlink.murtazapatel.dev`.
+- [x] **Project:** `archlink` (team *Murtaza Patel's projects*), Root Directory `apps/web`, Next.js,
+      Node 24, functions in `iad1` (US East, next to the API and Neon).
+- [x] **Settings:** `ARCHLINK_API_URL`, `APP_URL`, `SESSION_SECRET` (sensitive) from `.env.prod`, plus
+      `ENABLE_EXPERIMENTAL_COREPACK=1` so the build uses the pinned pnpm.
+- [x] **Live:** `https://archlink.murtazapatel.dev`. Checked: pages and docs load, the dashboard
+      requires sign-in, a guest link made there redirects (307), and Google accepts the production callback.
+- [x] **Automatic deploys:** the GitHub repo is connected; pushes to `main` deploy to production, and
+      builds are skipped when neither `apps/web` nor `packages/api-client` changed.
 
-## 6. DNS for murtazapatel.dev
+## 6. DNS for murtazapatel.dev ✅
 
-- [ ] `archlink.murtazapatel.dev` → Vercel (web app, docs, and, forwarded to FastAPI Cloud, the API and
-      short links). The API keeps its FastAPI Cloud URL; no DNS record needed for it.
+- [x] `murtazapatel.dev` uses Vercel's nameservers; `archlink.murtazapatel.dev` is attached to the
+      `archlink` project and verified. The API keeps its FastAPI Cloud URL (no record needed).
 
 ## 7. Email
 
