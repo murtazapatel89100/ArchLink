@@ -36,7 +36,7 @@
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-opener": "^2.7.3",
     "clsx": "^2.1.1",
-    "lucide": "^1.86.0",
+    "lucide": "^1.94.0",
     "solid-icons": "^2.0.0",
     "solid-js": "^2.0.5",
     "tailwind-merge": "^3.7.3"
