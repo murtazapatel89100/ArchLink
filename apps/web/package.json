@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@archlink/api-client": "file:../../packages/api-client",
-    "@tabler/icons-react": "^3.55.0",
+    "@tabler/icons-react": "^3.60.0",
     "clsx": "^2.1.1",
     "fumadocs-core": "^17.0.1",
     "fumadocs-mdx": "^16.1.4",
