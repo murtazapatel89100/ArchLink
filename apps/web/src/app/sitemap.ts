@@ -8,5 +8,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "weekly" as const,
     priority: 0.6,
   }));
-  return [{ url: site.url, changeFrequency: "weekly", priority: 1 }, ...docs];
+  return [
+    { url: site.url, changeFrequency: "weekly", priority: 1 },
+    { url: `${site.url}/privacy`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${site.url}/terms`, changeFrequency: "yearly", priority: 0.3 },
+    ...docs,
+  ];
 }

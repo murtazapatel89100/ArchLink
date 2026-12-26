@@ -6,6 +6,10 @@ set -euo pipefail
 API_URL="${API_URL:-http://localhost:8000}"
 WEB_URL="${WEB_URL:-http://localhost:3000}"
 KEY="${ARCHLINK_API_KEY:?set ARCHLINK_API_KEY}"
+
+# Fetch the whole body before searching it: with pipefail, `curl | grep -q` fails when grep exits early
+# and curl is still writing a large page (SIGPIPE, exit 23).
+has() { local body; body=$(curl -fsS "$1") && grep -q -- "$2" <<<"$body"; }
 ALIAS="smoke-$(date +%s)"
 pass() { printf '  \033[32m✓\033[0m %s\n' "$1"; }
 fail() { printf '  \033[31m✗\033[0m %s\n' "$1"; exit 1; }
@@ -13,7 +17,7 @@ fail() { printf '  \033[31m✗\033[0m %s\n' "$1"; exit 1; }
 echo "Smoke testing $API_URL and $WEB_URL"
 
 for i in $(seq 1 60); do curl -fsS "$API_URL/health" >/dev/null 2>&1 && break; sleep 2; done
-curl -fsS "$API_URL/health" | grep -q '"database":"ok"' && pass "API healthy, database reachable" || fail "API health"
+has "$API_URL/health" '"database":"ok"' && pass "API healthy, database reachable" || fail "API health"
 
 code=$(curl -fsS -X POST "$API_URL/api/v1/links" -H "X-API-Key: $KEY" -H 'Content-Type: application/json' \
   -d "{\"url\":\"https://example.com/smoke\",\"alias\":\"$ALIAS\"}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["code"])')
@@ -33,8 +37,8 @@ guest=$(curl -fsS -X POST "$API_URL/api/v1/links/guest" -H 'Content-Type: applic
 curl -fsS -X DELETE "$API_URL/api/v1/links/$ALIAS" -H "X-API-Key: $KEY" -o /dev/null && pass "deleted /$ALIAS" || fail "delete"
 
 for i in $(seq 1 60); do curl -fsS "$WEB_URL/" >/dev/null 2>&1 && break; sleep 2; done
-curl -fsS "$WEB_URL/" | grep -q "ArchLink" && pass "web home page" || fail "web home page"
-curl -fsS "$WEB_URL/docs" | grep -q "Introduction" && pass "web docs" || fail "web docs"
+has "$WEB_URL/" "ArchLink" && pass "web home page" || fail "web home page"
+has "$WEB_URL/docs" "Introduction" && pass "web docs" || fail "web docs"
 [ "$(curl -s -o /dev/null -w '%{http_code}' "$WEB_URL/dashboard")" = 307 ] && pass "dashboard requires sign-in" || fail "dashboard guard"
 
 

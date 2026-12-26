@@ -27,6 +27,9 @@ the things only you can provide or decide. Tick them off as you go.
       `http://localhost:8000/api/v1/auth/google/callback`.
 - [x] **`GOOGLE_CLIENT_ID`** and **`GOOGLE_CLIENT_SECRET`** are in `.env.local` and `.env.prod`. Google accepts
       the client and the localhost redirect; the production one works once the site is deployed.
+- [ ] **Branding page** (Google Auth Platform → Branding): application home page
+      `https://archlink.murtazapatel.dev`, privacy policy `https://archlink.murtazapatel.dev/privacy`,
+      terms of service `https://archlink.murtazapatel.dev/terms`, authorised domain `murtazapatel.dev`.
 - [ ] Publish the consent screen when going live (until then only its test users can sign in).
 
 Web, desktop and CLI all sign in through the API, so this is the only client needed (ADR-0013).
@@ -79,6 +82,7 @@ Web, desktop and CLI all sign in through the API, so this is the only client nee
       `murtazapatel89100@gmail.com`:
       - `conduct@murtazapatel.dev` (named in `CODE_OF_CONDUCT.md`)
       - `abuse@murtazapatel.dev` (malicious-link reports, named in the web docs)
+      - `privacy@murtazapatel.dev` (privacy and terms questions, named in `/privacy` and `/terms`)
 
 ## 8. Release secrets (GitHub → Settings → Secrets and variables → Actions)
 

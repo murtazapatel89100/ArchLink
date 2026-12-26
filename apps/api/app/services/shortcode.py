@@ -25,6 +25,8 @@ RESERVED = frozenset(
         "guest",
         "dashboard",
         "_next",
+        "privacy",
+        "terms",
     }
 )
 

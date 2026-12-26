@@ -82,9 +82,17 @@ export function Footer() {
         ))}
       </div>
       <div className="border-t border-app-border">
-        <p className="mx-auto w-full max-w-[1200px] px-4 py-5 text-[12px] text-text-secondary sm:px-6">
-          MIT · © 2026 Murtaza Hakem Patel
-        </p>
+        <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-5 text-[12px] text-text-secondary sm:px-6">
+          <p>MIT · © 2026 Murtaza Hakem Patel</p>
+          <nav aria-label="Legal" className="flex gap-4 sm:ml-auto">
+            <Link href="/privacy" className="hover:text-accent">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-accent">
+              Terms of Service
+            </Link>
+          </nav>
+        </div>
       </div>
     </footer>
   );

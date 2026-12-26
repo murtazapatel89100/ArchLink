@@ -135,3 +135,49 @@ test("the web host serves short links and the API too", async ({ request }) => {
   const login = await request.get("/login", { maxRedirects: 0 });
   expect(login.status()).toBe(200);
 });
+
+test("privacy policy and terms are public and linked from the home page", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const legal = page.getByRole("navigation", { name: "Legal" });
+  await legal.getByRole("link", { name: "Privacy Policy" }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Privacy Policy" }),
+  ).toBeVisible();
+  await expect(page.getByText("Limited Use requirements")).toBeVisible();
+
+  await page.goto("/");
+  await legal.getByRole("link", { name: "Terms of Service" }).click();
+  await expect(page).toHaveURL(/\/terms$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Terms of Service" }),
+  ).toBeVisible();
+});
+
+test("the sign-in page links the terms and privacy policy", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await expect(
+    page.getByRole("link", { name: "Terms of Service" }),
+  ).toHaveAttribute("href", "/terms");
+  await expect(
+    page.getByRole("link", { name: "Privacy Policy" }),
+  ).toHaveAttribute("href", "/privacy");
+});
+
+test("pages fit the viewport without sideways scrolling", async ({ page }) => {
+  for (const path of ["/", "/privacy", "/terms", "/login", "/docs"]) {
+    await page.goto(path);
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(overflow, `${path} overflows by ${overflow}px`).toBeLessThanOrEqual(
+      0,
+    );
+  }
+});

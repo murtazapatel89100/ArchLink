@@ -146,7 +146,7 @@ export default function Home() {
           On your desktop and in your terminal
         </h2>
         <div className="mt-10 grid gap-5 md:grid-cols-2">
-          <div className="flex flex-col rounded-[14px] border border-app-border bg-app-surface p-6">
+          <div className="flex min-w-0 flex-col rounded-[14px] border border-app-border bg-app-surface p-6">
             <div className="flex items-center gap-2.5">
               <Monitor size={20} strokeWidth={1.75} className="text-accent" />
               <h3 className="text-[17px] font-semibold">Desktop app</h3>
@@ -173,7 +173,7 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          <div className="flex flex-col rounded-[14px] border border-app-border bg-app-surface p-6">
+          <div className="flex min-w-0 flex-col rounded-[14px] border border-app-border bg-app-surface p-6">
             <div className="flex items-center gap-2.5">
               <Terminal size={20} strokeWidth={1.75} className="text-accent" />
               <h3 className="text-[17px] font-semibold">CLI</h3>
