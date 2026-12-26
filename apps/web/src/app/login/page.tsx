@@ -79,6 +79,17 @@ export default function LoginPage() {
             ArchLink only receives your name, email and photo from Google —
             never your password.
           </p>
+          <p className="mt-3 text-center text-[12px] text-text-secondary">
+            By continuing you agree to the{" "}
+            <Link href="/terms" className="text-accent hover:underline">
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="text-accent hover:underline">
+              Privacy Policy
+            </Link>
+            .
+          </p>
         </div>
 
         <p className="mt-5 text-center text-[13px] text-text-secondary">

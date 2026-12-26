@@ -6,7 +6,14 @@ import { SESSION_COOKIE } from "@/lib/session-cookie";
 const API_URL = (
   process.env.ARCHLINK_API_URL ?? "http://localhost:8000"
 ).replace(/\/$/, "");
-const APP_ROUTES = new Set(["auth", "dashboard", "docs", "login"]);
+const APP_ROUTES = new Set([
+  "auth",
+  "dashboard",
+  "docs",
+  "login",
+  "privacy",
+  "terms",
+]);
 // Same rule as the API's aliases and generated codes (apps/api/app/services/shortcode.py).
 const SHORT_CODE = /^\/([A-Za-z0-9_-]{3,32})$/;
 // The click log reads these; never forward the web session cookie.
