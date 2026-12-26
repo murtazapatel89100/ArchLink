@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/murtazapatel89100/ArchLink/compare/v0.3.0...v0.3.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **ci:** make the CLI release build work on Windows ([#63](https://github.com/murtazapatel89100/ArchLink/issues/63)) ([da1fc0e](https://github.com/murtazapatel89100/ArchLink/commit/da1fc0e86a86900df8f9d7326789a24543bda66d))
+* **ci:** Windows CLI release builds, and attaching CLI binaries to an existing release ([da1fc0e](https://github.com/murtazapatel89100/ArchLink/commit/da1fc0e86a86900df8f9d7326789a24543bda66d))
+
 ## [0.3.0](https://github.com/murtazapatel89100/ArchLink/compare/v0.2.0...v0.3.0) (2026-12-26)
 
 
