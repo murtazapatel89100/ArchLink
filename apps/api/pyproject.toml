@@ -1,6 +1,6 @@
 [project]
 name = "archlink-api"
-version = "0.2.0"
+version = "0.3.0"
 description = "ArchLink API — self-hosted URL shortener with click analytics"
 authors = [{ name = "Murtaza Hakem Patel" }]
 license = "MIT"
