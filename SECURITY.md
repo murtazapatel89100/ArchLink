@@ -5,15 +5,16 @@
 Security fixes are released for the latest minor version of ArchLink. Please update to the newest
 [release](https://github.com/murtazapatel89100/ArchLink/releases) before reporting.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 0.1.x   | :white_check_mark: |
+| Version                | Supported          |
+| ---------------------- | ------------------ |
+| latest minor release   | :white_check_mark: |
+| older releases         | :x:                |
 
 ## Reporting a vulnerability
 
 Please **do not** report security vulnerabilities in public GitHub issues.
 
-Use GitHub's [private vulnerability reporting](https://github.com/murtazapatel89100/ArchLink/security/advisories/new) or email **security@murtazapatel.dev** instead. Include:
+Report it privately through GitHub's [private vulnerability reporting](https://github.com/murtazapatel89100/ArchLink/security/advisories/new) (the repository's **Security** tab → **Report a vulnerability**). Include:
 
 - the affected component (api / web / desktop / cli), version and platform,
 - what an attacker could do,

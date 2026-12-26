@@ -68,10 +68,17 @@ Web, desktop and CLI all sign in through the API, so this is the only client nee
 - [x] `murtazapatel.dev` uses Vercel's nameservers; `archlink.murtazapatel.dev` is attached to the
       `archlink` project and verified. The API keeps its FastAPI Cloud URL (no record needed).
 
-## 7. Email
+## 7. Contact and reporting
 
-- [ ] Create **`security@murtazapatel.dev`** and **`conduct@murtazapatel.dev`** (aliases or forwards).
-      They're published in `SECURITY.md` and `CODE_OF_CONDUCT.md`.
+- [x] **Security reports:** GitHub private vulnerability reporting is enabled (Security tab → *Report a
+      vulnerability*); `SECURITY.md` and the docs point there. No security@ mailbox needed.
+- [x] **Mail DNS for murtazapatel.dev:** ImprovMX MX records (`mx1`/`mx2.improvmx.com`) and SPF
+      (`v=spf1 include:spf.improvmx.com ~all`) added on Vercel DNS. Resend's `send.` records are untouched.
+- [ ] **Create the forwarding aliases:** sign up free at improvmx.com with your Gmail, add the domain
+      `murtazapatel.dev` (it finds the records above), and create two aliases forwarding to
+      `murtazapatel89100@gmail.com`:
+      - `conduct@murtazapatel.dev` (named in `CODE_OF_CONDUCT.md`)
+      - `abuse@murtazapatel.dev` (malicious-link reports, named in the web docs)
 
 ## 8. Release secrets (GitHub → Settings → Secrets and variables → Actions)
 
