@@ -90,6 +90,11 @@
         {
           "type": "generic",
           "path": "apps/api/app/__init__.py"
+        },
+        {
+          "type": "json",
+          "path": "packages/api-client/openapi.json",
+          "jsonpath": "$.info.version"
         }
       ]
     }
