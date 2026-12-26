@@ -181,3 +181,18 @@ test("pages fit the viewport without sideways scrolling", async ({ page }) => {
     );
   }
 });
+
+test("signed out, the navbar offers only sign-in", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+    "href",
+    "/login",
+  );
+  await expect(nav.getByRole("button", { name: "Account menu" })).toHaveCount(
+    0,
+  );
+  await expect(page.getByRole("link", { name: /Open dashboard/ })).toHaveCount(
+    0,
+  );
+});

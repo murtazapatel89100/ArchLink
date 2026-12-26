@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Github, Menu, X } from "@/components/icons";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ArchLogoTile, buttonClasses } from "@/components/ui";
+import { ArchLogoTile } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { site } from "@/lib/site";
 
@@ -13,7 +13,8 @@ const LINKS = [
   { href: "/docs", label: "Docs" },
 ];
 
-export function Navbar() {
+/** `account` is the sign-in button or profile menu, rendered on the server from the session. */
+export function Navbar({ account }: { account: ReactNode }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -55,25 +56,16 @@ export function Navbar() {
           </div>
         </div>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="flex items-center gap-2">
           <ThemeToggle compact />
-          <Link href="/login" className={buttonClasses("ghost", "md")}>
-            Sign in
-          </Link>
-          <Link href="/dashboard" className={buttonClasses("primary", "md")}>
-            Open dashboard
-          </Link>
-        </div>
-
-        <div className="flex items-center gap-1 md:hidden">
-          <ThemeToggle compact />
+          {account}
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-text-secondary transition-colors hover:bg-app-surface-secondary hover:text-text-primary"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-text-secondary transition-colors hover:bg-app-surface-secondary hover:text-text-primary md:hidden"
           >
             {open ? (
               <X size={18} strokeWidth={1.75} />
@@ -110,14 +102,6 @@ export function Navbar() {
           >
             GitHub
           </a>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <Link href="/login" className={buttonClasses("secondary", "md")}>
-              Sign in
-            </Link>
-            <Link href="/dashboard" className={buttonClasses("primary", "md")}>
-              Dashboard
-            </Link>
-          </div>
         </div>
       </div>
     </header>
