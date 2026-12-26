@@ -84,6 +84,6 @@ Web, desktop and CLI all sign in through the API, so this is the only client nee
       macOS and Windows show warnings).
 - [ ] Later: a **crates.io** token if you want `cargo install archlink-cli` from crates.io.
 
-## 9. Branding (one-off)
+## 9. Branding ✅
 
-- [ ] Upload `branding/social/github-social.png` under GitHub → Settings → General → Social preview.
+- [x] Social preview image uploaded on GitHub (`branding/social/github-social.png`).
