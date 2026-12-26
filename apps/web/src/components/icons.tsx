@@ -31,6 +31,7 @@ import {
   IconInfoCircle,
   IconKey,
   IconKeyboard,
+  IconLayoutDashboard,
   IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand,
   IconLink,
@@ -128,6 +129,7 @@ export const Link2 = icon(IconLink);
 export const Link2Off = icon(IconLinkOff);
 export const Loader2 = icon(IconLoader2);
 export const Lock = icon(IconLock);
+export const LayoutDashboard = icon(IconLayoutDashboard);
 export const LogOut = icon(IconLogout);
 export const Menu = icon(IconMenu2);
 export const Minus = icon(IconMinus);
