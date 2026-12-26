@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.3.0](https://github.com/murtazapatel89100/ArchLink/compare/v0.2.0...v0.3.0) (2026-12-26)
+
+
+### Features
+
+* **web:** privacy policy and terms of service ([#60](https://github.com/murtazapatel89100/ArchLink/issues/60)) ([732f7f2](https://github.com/murtazapatel89100/ArchLink/commit/732f7f2e17b1ff038ae117b1af51cdb1c531cb95))
+* **web:** profile menu in the navbar when signed in ([#61](https://github.com/murtazapatel89100/ArchLink/issues/61)) ([7611215](https://github.com/murtazapatel89100/ArchLink/commit/76112153874a02ccba94b43db45a14d597ac355d))
+* **web:** serve the API and short links from the web host ([#43](https://github.com/murtazapatel89100/ArchLink/issues/43)) ([533d606](https://github.com/murtazapatel89100/ArchLink/commit/533d6062f64e2b4bdc03725a450b165c3184a500))
+
+
+### Bug Fixes
+
+* bump the OpenAPI document's version on release ([#62](https://github.com/murtazapatel89100/ArchLink/issues/62)) ([2cc5e50](https://github.com/murtazapatel89100/ArchLink/commit/2cc5e50464d96f685ece4d39f9b530e82fd87ce8))
+* keep uv.lock and Cargo.lock in step with release versions ([#44](https://github.com/murtazapatel89100/ArchLink/issues/44)) ([803ba9c](https://github.com/murtazapatel89100/ArchLink/commit/803ba9c3ebcdd0bef79acb55bb85a2443a63d1ae))
+
+
+### Documentation
+
+* security reports through GitHub, abuse and conduct by forwarded email ([#59](https://github.com/murtazapatel89100/ArchLink/issues/59)) ([9896f9a](https://github.com/murtazapatel89100/ArchLink/commit/9896f9ae95f7680642cfd2ca32ab595242450246))
+* web app live on Vercel; owner checklist updated ([#47](https://github.com/murtazapatel89100/ArchLink/issues/47)) ([c1b4ca4](https://github.com/murtazapatel89100/ArchLink/commit/c1b4ca40189675b6ffa30719696d3bff40e72678))
+
 ## [0.2.0](https://github.com/murtazapatel89100/ArchLink/compare/v0.1.0...v0.2.0) (2026-12-22)
 
 
