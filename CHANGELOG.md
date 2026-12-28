@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/murtazapatel89100/ArchLink/compare/v0.3.1...v0.3.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **ci:** keep release notes when uploading the desktop builds ([#68](https://github.com/murtazapatel89100/ArchLink/issues/68)) ([25d7dc6](https://github.com/murtazapatel89100/ArchLink/commit/25d7dc63ba5209a6f2d163ec6823080ffdbef85f))
+
 ## [0.3.1](https://github.com/murtazapatel89100/ArchLink/compare/v0.3.0...v0.3.1) (2026-12-28)
 
 
