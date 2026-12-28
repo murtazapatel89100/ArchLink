@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.1](https://github.com/murtazapatel89100/ArchLink/compare/v0.3.0...v0.3.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **ci:** make the CLI release build work on Windows ([#63](https://github.com/murtazapatel89100/ArchLink/issues/63)) ([da1fc0e](https://github.com/murtazapatel89100/ArchLink/commit/da1fc0e86a86900df8f9d7326789a24543bda66d))
+* **ci:** Windows CLI release builds, and attaching CLI binaries to an existing release ([da1fc0e](https://github.com/murtazapatel89100/ArchLink/commit/da1fc0e86a86900df8f9d7326789a24543bda66d))
+
+
+### Documentation
+
+* email forwarding is set up ([#65](https://github.com/murtazapatel89100/ArchLink/issues/65)) ([3b09491](https://github.com/murtazapatel89100/ArchLink/commit/3b09491978abc9bdaf9855008db819d54dae7cf1))
+* Google branding verified ([17af141](https://github.com/murtazapatel89100/ArchLink/commit/17af1415f1a566523d29946e5df9ba30f669aa19))
+* mark Google branding as verified ([#66](https://github.com/murtazapatel89100/ArchLink/issues/66)) ([17af141](https://github.com/murtazapatel89100/ArchLink/commit/17af1415f1a566523d29946e5df9ba30f669aa19))
+
 ## [0.3.0](https://github.com/murtazapatel89100/ArchLink/compare/v0.2.0...v0.3.0) (2026-12-26)
 
 
