@@ -141,7 +141,7 @@ dependencies = [
 
 [[package]]
 name = "archlink"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "archlink-core",
  "chrono",
@@ -157,7 +157,7 @@ dependencies = [
 
 [[package]]
 name = "archlink-cli"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "anyhow",
  "arboard",
@@ -186,7 +186,7 @@ dependencies = [
 
 [[package]]
 name = "archlink-core"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "base64 0.23.1",
  "chrono",
