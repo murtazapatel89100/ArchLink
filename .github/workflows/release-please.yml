@@ -71,16 +71,24 @@ jobs:
         working-directory: ./apps/desktop
         run: pnpm install --frozen-lockfile
 
+      # release-please has already created the release with its notes. Upload into it by id: given a
+      # tag name instead, tauri-action rewrites the existing release and blanks the notes.
+      - name: Find the release
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")
+          echo "id=$(gh api "repos/${{ github.repository }}/releases/tags/v$version" --jq .id)" >> "$GITHUB_OUTPUT"
+
       - name: Build Tauri app & upload to release
         uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           projectPath: ./apps/desktop
-          tagName: v__VERSION__
-          releaseName: "ArchLink v__VERSION__"
-          releaseDraft: false
-          prerelease: false
+          releaseId: ${{ steps.release.outputs.id }}
           uploadUpdaterJson: false
 
       - name: Generate PKGBUILD for AUR
