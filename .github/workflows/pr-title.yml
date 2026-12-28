@@ -43,5 +43,8 @@ jobs:
             branding
           requireScope: false
           subjectPattern: ^(?![A-Z]).+$
+          # release-please's own PRs ("chore(main): release x.y.z") carry this label.
+          ignoreLabels: |
+            autorelease: pending
           subjectPatternError: |
             The subject "{subject}" should start with a lowercase letter, e.g. "feat(desktop): add QR download".
