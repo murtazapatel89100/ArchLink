@@ -44,7 +44,7 @@
   "devDependencies": {
     "@babel/core": "^8.1.8",
     "@biomejs/biome": "^2.6.11",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.1",
     "@solidjs/babel-plugin": "^2.0.5",
     "@solidjs/vite-plugin": "^3.0.1",
     "@storybook/addon-a11y": "^11.1.0",
