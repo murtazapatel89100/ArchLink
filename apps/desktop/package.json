@@ -29,8 +29,8 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.2",
-    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/jetbrains-mono": "^6.0.2",
     "@solidjs/router": "^2.0.1",
     "@solidjs/web": "^2.0.6",
     "@tauri-apps/api": "^2.13.0",
@@ -42,9 +42,9 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.8",
-    "@biomejs/biome": "^2.6.11",
-    "@playwright/test": "^1.65.2",
+    "@babel/core": "^8.1.9",
+    "@biomejs/biome": "^2.6.12",
+    "@playwright/test": "^1.66.1",
     "@solidjs/babel-plugin": "^2.0.5",
     "@solidjs/vite-plugin": "^3.0.1",
     "@storybook/addon-a11y": "^11.1.0",
@@ -57,7 +57,7 @@
     "storybook-solidjs-vite": "11.0.3",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.26.0",

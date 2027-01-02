@@ -7,10 +7,10 @@ It shares its HTTP client and types with the desktop app via the `archlink-core`
 ## Install
 
 ```bash
-cargo install --git https://github.com/murtazapatel89100/ArchLink archlink-cli   # from source
-# Prebuilt binaries (Linux, macOS, Windows) are attached to every GitHub release.
+# Prebuilt binaries (Linux x86_64, macOS arm64, Windows x86_64) with SHA-256 checksums:
+#   https://github.com/murtazapatel89100/ArchLink/releases/latest
+cargo install --git https://github.com/murtazapatel89100/ArchLink archlink-cli   # or from source
 # crates.io and AUR packages are planned.
-# or download a binary from GitHub Releases (Linux, macOS, Windows)
 ```
 
 ## Authentication — token *or* Google, both optional

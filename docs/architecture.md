@@ -137,24 +137,28 @@ Four aggregate queries over `clicks` filtered by `link_id` and time window, serv
 - Next.js App Router; data fetched in **Server Components**, mutations via **Server Actions**.
 - The browser never sees any ArchLink credential. The credential lives in an encrypted, httpOnly,
   `SameSite=Lax`, `Secure` session cookie (iron-session); server code reads it and calls the API.
-- **Login page** shows the methods the API reports in `/api/v1/auth/features`:
-  - *Continue with Google* → `/auth/google` route creates verifier+state (cookie) → API start → … →
-    `/auth/callback` exchanges the code at `POST /api/v1/auth/token` → stores `als_` in the session.
-  - *Use a token or admin key* → validated with `GET /api/v1/auth/me` → stored in the session.
-- `proxy.ts` redirects unauthenticated requests to `/login`.
-- Routes: `/login`, `/` (links), `/new`, `/links/[code]` (details, stats, QR), `/settings/tokens`,
-  `/admin/users` (admins).
+- **Sign-in** is Google only (or the API's dev sign-in locally): the login action creates the PKCE
+  verifier + state (encrypted cookie) → API `/auth/google/start` → Google → API callback →
+  `/auth/callback` exchanges the code at `POST /api/v1/auth/token` → stores `als_` in the session.
+- `proxy.ts` guards `/dashboard`, and lets the web app and the API share one host: `/api/*` is
+  forwarded to the API, and a single path segment that isn't a page is followed as a short link
+  (visitor IP, user agent, referrer and country are passed on for the click log).
+- Routes: `/` (landing + guest shortener), `/docs`, `/privacy`, `/terms`, `/login`, `/dashboard`
+  (links), `/dashboard/new`, `/dashboard/links/[code]`, `/dashboard/analytics`, `/dashboard/tokens`,
+  `/dashboard/settings`.
+- Hosted on Vercel at `archlink.murtazapatel.dev`; the API runs on FastAPI Cloud behind it.
 
 ## 6. Desktop app
 
 ```
 ┌───────────── Tauri window ─────────────┐
-│ React + Vite UI (packages/ui)          │
+│ SolidJS + Vite UI (apps/desktop/src)   │
 │   invoke("create_link", {...}) ────────┼──▶ src-tauri (thin command layer)
 └────────────────────────────────────────┘        └─▶ archlink-core ──▶ ArchLink API
                                                    ├─ keyring (credentials)
                                                    ├─ tauri-plugin-store (profiles, prefs)
-                                                   └─ tray, global shortcut, notifications, updater, autostart
+                                                   └─ planned: tray, global shortcut, notifications,
+                                                      updater, autostart
 ```
 
 - The webview has no network access to the API; all calls are Rust IPC commands. Keeps credentials out

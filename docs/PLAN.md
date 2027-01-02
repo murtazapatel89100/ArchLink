@@ -45,91 +45,88 @@ expand, token management, profiles, JSON output, shell completions ([cli.md](cli
 
 | Question | Decision | ADR |
 |---|---|---|
-| Auth model | Admin key + **optional** tokens + **optional** Google sign-in | [0004](adr/0004-auth-model.md), [0012](adr/0012-optional-api-tokens.md), [0013](adr/0013-google-sign-in-api-broker.md) |
+| Auth model | Admin key + **optional** tokens + **optional** Google sign-in, brokered by the API for every client | [0004](adr/0004-auth-model.md), [0012](adr/0012-optional-api-tokens.md), [0013](adr/0013-google-sign-in-api-broker.md) |
 | CLI language | Rust, sharing `archlink-core` with desktop | [0011](adr/0011-rust-cli-shared-core.md) |
-| Desktop: remote client vs offline mode | Remote client, React + Vite UI *(default)* | [0006](adr/0006-desktop-remote-client-vite.md) |
-| License | MIT *(default — confirm before first public release)* | [0009](adr/0009-mit-license.md) |
-| Repo & tooling | Monorepo: pnpm + Turborepo, uv, Cargo workspace *(default)* | [0001](adr/0001-monorepo.md) |
-| Production Postgres | Any Postgres via `DATABASE_URL` | [0007](adr/0007-sqlmodel-sync-alembic.md) |
+| Desktop UI | Remote client; SolidJS + Vite (supersedes the React default in 0006) | [0006](adr/0006-desktop-remote-client-vite.md), [0014](adr/0014-solidjs-desktop.md) |
+| License | MIT | [0009](adr/0009-mit-license.md) |
+| Repo & tooling | Monorepo with per-app lockfiles (pnpm per app, uv, one Cargo workspace); no Turborepo | [0001](adr/0001-monorepo.md) |
+| Production Postgres | Any Postgres via `DATABASE_URL`; hosted on Neon | [0007](adr/0007-sqlmodel-sync-alembic.md) |
+| Versioning | One repo version, release-please | [0016](adr/0016-single-version-release-please.md) |
+| Hosting | API on FastAPI Cloud; web on Vercel; everything served from `archlink.murtazapatel.dev` (the web app forwards `/api/*` and short codes) | — |
 
 ## 4. Milestones
 
-### M0 — Repository scaffolding
+### M0 — Repository scaffolding ✅
 - [x] Folder layout, README, LICENSE, CONTRIBUTING, CoC, SECURITY
 - [x] `.gitignore`, `.editorconfig`, issue/PR templates, `.env.example` files
-- [ ] `git init`, default branch `main`, first commit *(deferred on request)*
-- [ ] `pnpm-workspace.yaml`, root `package.json` (scripts: dev, check, gen:client), `turbo.json`
-- [ ] Root `Cargo.toml` workspace (`crates/archlink-core`, `apps/cli`, `apps/desktop/src-tauri`)
-- [ ] `apps/api/pyproject.toml` via `uv init`
-- [ ] Pre-commit hooks (ruff, prettier, rustfmt)
-- [ ] CI skeleton (`.github/workflows/ci.yml`) with path filters per app
-- [ ] Fill CoC / SECURITY contact emails; set GitHub owner in issue template config
+- [x] Git repository on GitHub, default branch `main`
+- [x] Root `Cargo.toml` workspace (`crates/archlink-core`, `apps/cli`, `apps/desktop/src-tauri`)
+- [x] `apps/api` with uv; per-app pnpm projects (a pnpm workspace / Turborepo wasn't needed)
+- [x] CI (`.github/workflows/ci.yml`) with path filters per app; CodeQL; PR-title check
+- [x] Contact addresses: security via GitHub private reporting; `conduct@` / `abuse@` / `privacy@` forwarded
 
-**Done when:** `pnpm install`, `uv sync`, `cargo build` all succeed and CI is green on the empty project.
-
-### M1 — Documentation & spec *(this phase)*
+### M1 — Documentation & spec ✅
 - [x] Architecture, API spec, data model, CLI reference, configuration, dev guide, self-hosting, security
-- [x] ADRs 0001–0013
-- [ ] Maintainer review; freeze API v1 contract
+- [x] ADRs 0001–0017
 
 ### M2 — API core ✅ (#30)
-- [ ] `config.py`, `db.py` (SQLite fallback + pragmas), `models.py` (all 5 tables), first migration
-- [ ] `schemas.py`, error model + handlers
-- [ ] `services/shortcode.py` (base62 + retry), `services/links.py` (ownership filtering)
-- [ ] `deps.get_principal` (admin key), `require_scope`
-- [ ] Links CRUD, `/auth/me`, `/auth/features`, `/health`
-- [ ] Tests ≥ 90 % coverage on `app/`
+- [x] `config.py`, `db.py` (SQLite fallback), `models.py`, first migration
+- [x] `schemas.py`, error model + handlers
+- [x] `services/shortcode.py` (base62 + retry), `services/links.py` (ownership filtering)
+- [x] `deps` principal resolution (admin key, API tokens, sessions), scopes
+- [x] Links CRUD, `/auth/me`, `/auth/features`, `/health`
+- [x] Tests ≥ 90 % coverage on `app/` (currently ~98 %, SQLite and Postgres)
 
 ### M3 — Redirects, analytics, tokens ✅ (#30)
-- [ ] `GET/HEAD /{code}` with 307 / 404 / 410 and `no-store`
-- [ ] Background click logger; `geo.py`, `useragent.py`; stats endpoint with `days`
-- [ ] Optional API tokens: mint / hash / verify / revoke, scopes, `last_used_at`
-- [ ] slowapi limits; CORS; security headers
-- [ ] Deploy to FastAPI Cloud + Postgres; smoke test
+- [x] `GET/HEAD /{code}` with 307 / 404 / 410 and `no-store`
+- [x] Background click logger; country, device, referrer host; stats with `days`
+- [x] Optional API tokens: mint / hash / verify / revoke, scopes, `last_used_at`
+- [x] Rate limits (`limits`), CORS, security headers
+- [x] Deployed to FastAPI Cloud + Neon Postgres; CI deploys after the tests and stack smoke test pass
 
 ### M4 — Google sign-in ✅ (#33)
-- [ ] `services/google.py`: authorize URL, code exchange, id_token verification, allowlist, roles
-- [ ] `login_requests` flow: start → callback → one-time code → `POST /auth/token` (PKCE) → `als_`
-- [ ] `oob` page for headless; `logout`; admin users endpoints
-- [ ] Tests with mocked Google endpoints and signed test id_tokens
+- [x] Google authorize URL, code exchange, ID token verification (JWKS), allowlist, roles
+- [x] `login_requests` flow: start → callback → one-time code → `POST /auth/token` (PKCE) → `als_`
+- [x] `oob` page for headless; `logout`; admin users endpoints; dev sign-in for local work
+- [x] Tests with mocked Google endpoints and signed test ID tokens
+- [x] Google OAuth client and verified branding for the hosted service
 
-### M5 — Shared packages ✅ (core + TS client; packages/ui superseded by ADR-0014)
-- [ ] OpenAPI export script; `packages/api-client` generation; CI staleness check
-- [ ] `packages/ui` (Tailwind preset, links table, forms, stat cards, charts, QR, login panel)
-- [ ] `crates/archlink-core`: client, types, errors, PKCE + loopback/oob, duration parsing; wiremock tests
+### M5 — Shared packages ✅
+- [x] OpenAPI export script; `packages/api-client` generation; CI staleness check
+- [x] `crates/archlink-core`: client, types, errors, PKCE + loopback/oob, duration parsing; wiremock tests
+- [x] ~~`packages/ui`~~ superseded: web and desktop have their own UIs ([ADR-0014](adr/0014-solidjs-desktop.md))
 
-### M6 — CLI ✅
-- [ ] clap command tree per [cli.md](cli.md); profiles + config file; keychain storage
-- [ ] Login: token, Google (loopback + `--no-browser`), none
-- [ ] Human tables + `--json`; exit codes; completions
-- [ ] `assert_cmd` tests; release workflow (binaries, crates.io, AUR)
+### M6 — CLI ✅ (#37)
+- [x] clap command tree per [cli.md](cli.md); profiles + config file; keychain storage
+- [x] Login: token, Google (loopback + `--no-browser`), none
+- [x] Human tables + `--json`; exit codes; completions
+- [x] `assert_cmd` tests; release binaries for Linux, macOS and Windows
+- [ ] crates.io and AUR publishing (needs tokens, see the owner checklist)
 
-### M7 — Web app (hosted SaaS front end)
+### M7 — Web app ✅
 - [x] Landing page with **guest shortener** (no sign-in, links expire after 7 days, no stats)
 - [x] Product docs with Fumadocs (`apps/web/content/docs`)
 - [x] Signed-in dashboard: links, create, detail (charts + QR), analytics, API tokens, settings
-- [x] `proxy.ts` guard; Playwright e2e on desktop + mobile viewports
-- [x] Replace mocks: real Google sign-in via the API ([ADR-0013](adr/0013-google-sign-in-api-broker.md)), server-side session cookie
-- [x] Dashboard, guest form, tokens and settings on the real API (server actions); e2e against a live API with dev sign-in
-- [x] API: public guest-create endpoint ([ADR-0017](adr/0017-guest-links.md))
-- [ ] Deploy to Vercel at `archlink.murtazapatel.dev`
+- [x] Real Google sign-in via the API; encrypted session cookie; profile menu in the navbar
+- [x] Privacy Policy and Terms of Service
+- [x] Playwright e2e on desktop + mobile viewports against a live API
+- [x] Deployed on Vercel at `archlink.murtazapatel.dev`, with automatic deploys from `main`
 
 ### M8 — Desktop app
-- [x] Tauri v2 + SolidJS + Vite + Tailwind v4 scaffold; frameless window + window-control capabilities
-- [x] UI implemented on mock data ([ADR-0014](adr/0014-solidjs-desktop.md))
+- [x] Tauri v2 + SolidJS + Vite + Tailwind v4; frameless window
 - [x] Storybook, Biome, rustfmt ([ADR-0015](adr/0015-storybook.md))
-- [x] IPC commands over `archlink-core` replacing mock actions (mock adapter kept for browser, Storybook and tests)
+- [x] IPC commands over `archlink-core` (mock adapter kept for browser, Storybook and tests)
 - [x] Profiles (`tauri-plugin-store`) + OS keychain; Google (PKCE + loopback) and token login
-- [x] Screens wired to the API: links (sparklines), create, detail (per-range stats), analytics overview, tokens, users, settings (profiles, health, account deletion)
-- [ ] CSP
-- [ ] Tray; global shortcut; clipboard; notifications; autostart
-- [ ] Updater + signing; CI builds on Linux / macOS / Windows
+- [x] Screens wired to the API: links, create, detail, analytics, tokens, users, settings
+- [x] Release builds for Linux (AppImage, deb, rpm), macOS (dmg) and Windows (msi, exe)
+- [ ] Content Security Policy (`tauri.conf.json` still has `"csp": null`)
+- [ ] Tray; global "shorten clipboard" shortcut; notifications; autostart
+- [ ] Updater + signing (needs keys, see the owner checklist)
 
-### M9 — Release 0.1.0
-- [ ] `docker-compose.yml` (api + postgres + web)
-- [x] release-please (single repo version `vX.Y.Z`, [ADR-0016](adr/0016-single-version-release-please.md)), CI, pre-commit hook, Dependabot
-- [ ] Add `apps/api`, `apps/cli` versions to `release-please-config.json` extra-files when they exist
-- [ ] Screenshots, CHANGELOG, tag `v0.1.0`
+### M9 — Releases ✅
+- [x] `docker-compose.yml` (api + postgres + web) and a smoke test run in CI
+- [x] release-please with one repo version; lockfiles, API version and OpenAPI document bumped with it
+- [x] Released v0.2.0 → v0.3.2 with notes and downloads
 
 ## 5. Risks
 
