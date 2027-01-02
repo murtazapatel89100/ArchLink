@@ -196,3 +196,15 @@ test("signed out, the navbar offers only sign-in", async ({ page }) => {
     0,
   );
 });
+
+test("pages send security headers", async ({ request }) => {
+  for (const path of ["/", "/docs", "/login", "/privacy"]) {
+    const headers = (await request.get(path)).headers();
+    expect(headers["x-content-type-options"], path).toBe("nosniff");
+    expect(headers["x-frame-options"], path).toBe("DENY");
+    expect(headers["referrer-policy"], path).toBe(
+      "strict-origin-when-cross-origin",
+    );
+    expect(headers["permissions-policy"], path).toContain("camera=()");
+  }
+});
