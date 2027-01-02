@@ -22,7 +22,7 @@ Other OSes: <https://v2.tauri.app/start/prerequisites/>.
 
 The CLI/desktop keychain needs a Secret Service provider on Linux (GNOME Keyring or KeePassXC).
 
-## First-time setup (once code lands)
+## First-time setup
 
 ```bash
 corepack enable
@@ -112,7 +112,7 @@ Run it after any change to API schemas or routes. CI fails if it's stale.
   links); token scopes; expired/revoked tokens; redirect logs exactly one click and `HEAD` logs none;
   code-collision retry (monkeypatch the generator); Google flow with a mocked Google token endpoint and
   signed test id_token; PKCE mismatch; single-use codes.
-- **Core (Rust):** client against a `wiremock` server; PKCE vectors from RFC 7636; duration parsing.
+- **Core (Rust):** client against a `wiremock` server; a PKCE vector shared with the API's implementation; duration parsing.
 - **CLI:** `assert_cmd` snapshot tests of output and exit codes.
 - **Web:** Playwright happy path: login with token → create → visit short link → see 1 click.
 

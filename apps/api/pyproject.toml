@@ -7,13 +7,13 @@ license = "MIT"
 requires-python = ">=3.14"
 dependencies = [
     "alembic>=1.20.1",
-    "fastapi[standard]>=0.168.4",
+    "fastapi[standard]>=0.170.9",
     "geoip2>=5.4.0",
     "limits>=5.8.0",
-    "psycopg[binary]>=3.3.10",
-    "pydantic-settings>=2.16.4",
+    "psycopg[binary]>=3.3.11",
+    "pydantic-settings>=2.17.0",
     "pyjwt[crypto]>=2.15.1",
-    "sqlmodel>=0.0.51",
+    "sqlmodel>=0.0.69",
     "ua-parser[regex]>=1.0.2",
 ]
 
