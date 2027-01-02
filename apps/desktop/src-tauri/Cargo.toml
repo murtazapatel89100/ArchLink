@@ -1,6 +1,6 @@
 [package]
 name = "archlink"
-version = "0.3.2"
+version = "0.3.3"
 description = "ArchLink desktop — self-hosted URL shortener"
 authors = ["Murtaza Hakem Patel"]
 license = "MIT"
