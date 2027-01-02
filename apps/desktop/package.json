@@ -1,6 +1,6 @@
 {
   "name": "archlink",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "ArchLink desktop app — self-hosted URL shortener (Tauri + SolidJS)",
   "homepage": "https://archlink.murtazapatel.dev",
   "repository": {

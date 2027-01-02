@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.3](https://github.com/murtazapatel89100/ArchLink/compare/v0.3.2...v0.3.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **web:** send security headers on every page ([#82](https://github.com/murtazapatel89100/ArchLink/issues/82)) ([b547121](https://github.com/murtazapatel89100/ArchLink/commit/b547121156952d3704e02512d6cb43a0ca563f71))
+
 ## [0.3.2](https://github.com/murtazapatel89100/ArchLink/compare/v0.3.1...v0.3.2) (2026-12-28)
 
 
